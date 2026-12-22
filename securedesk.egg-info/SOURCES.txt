@@ -1,3 +1,4 @@
+README.md
 pyproject.toml
 attacks/__init__.py
 attacks/cases.py
@@ -27,6 +28,7 @@ securedesk.egg-info/top_level.txt
 securedesk/llm/__init__.py
 securedesk/llm/ollama.py
 securedesk/llm/simulated.py
+securedesk/static/index.html
 tests/test_attack_suite.py
 tests/test_controls.py
 tests/test_mcp_server.py
