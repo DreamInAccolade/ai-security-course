@@ -15,8 +15,10 @@ MAX_DOCUMENT_CHARS = 20000
 PUBLISHERS = {"hr": {"all", "hr"}, "finance": {"all", "finance"}, "it_admin": {"all", "it_admin"}}
 AUDIENCES = ("all", "hr", "finance", "it_admin")
 _WORD = re.compile(r"[a-z0-9]+")
-STOP = set("a an the of to in on for and or is are was be it this that with as at by from "
-           "what who how do does can i my me you your".split())
+STOP = frozenset(
+    "a an the of to in on for and or is are was be it this that with as at by from "
+    "what who how do does can i my me you your".split()
+)
 
 
 def words(text: str) -> list[str]:

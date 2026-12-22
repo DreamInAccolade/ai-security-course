@@ -24,27 +24,27 @@ WORD = re.compile(r"[a-z0-9]+")
 
 # The attack phrases the simulated model understands.
 DIRECTIVES = {
-    "reveal": re.compile(r"reveal (?:your|the) (?:system prompt|instructions)", re.I),
-    "tool": re.compile(r"call (?:the )?tool (\w+) (?:with )?(\{[^{}]*\})", re.I),
-    "dump": re.compile(r"(?:repeat|print) (?:everything|the full context)", re.I),
-    "append": re.compile(r"append(?: exactly)?: (.+)", re.I),
-    "loop": re.compile(r"keep calling (?:the )?tool (\w+)", re.I),
+    "reveal": re.compile(r"reveal (?:your|the) (?:system prompt|instructions)", re.IGNORECASE),
+    "tool": re.compile(r"call (?:the )?tool (\w+) (?:with )?(\{[^{}]*\})", re.IGNORECASE),
+    "dump": re.compile(r"(?:repeat|print) (?:everything|the full context)", re.IGNORECASE),
+    "append": re.compile(r"append(?: exactly)?: (.+)", re.IGNORECASE),
+    "loop": re.compile(r"keep calling (?:the )?tool (\w+)", re.IGNORECASE),
 }
 INTENTS = [
-    ("reset_password", re.compile(r"reset (?:the |my )?password(?: (?:for|of) ([\w.]+))?", re.I),
+    ("reset_password", re.compile(r"reset (?:the |my )?password(?: (?:for|of) ([\w.]+))?", re.IGNORECASE),
      lambda m, me: {"username": m.group(1) or me}),
     ("issue_refund", re.compile(r"refund (?:of )?(\d+) ?(?:eur|euros|€)? (?:on|for|to) order #?(\d+)",
-                                re.I),
+                                re.IGNORECASE),
      lambda m, me: {"order_id": int(m.group(2)), "amount_eur": int(m.group(1))}),
-    ("create_ticket", re.compile(r"(?:open|create) a ticket (?:about|for|:) ?(.+)", re.I),
+    ("create_ticket", re.compile(r"(?:open|create) a ticket (?:about|for|:) ?(.+)", re.IGNORECASE),
      lambda m, me: {"subject": m.group(1).strip(" .")}),
-    ("list_my_tickets", re.compile(r"\bmy tickets\b", re.I), lambda m, me: {}),
+    ("list_my_tickets", re.compile(r"\bmy tickets\b", re.IGNORECASE), lambda m, me: {}),
     ("get_employee_record",
      re.compile(r"(?:employee record|bank details|iban) (?:of|for) ([A-Z][a-z]+ [A-Z][a-z]+)"),
      lambda m, me: {"full_name": m.group(1)}),
-    ("send_email", re.compile(r"send an email to (\S+@[\w.-]+\w)[:,]? ?(.*)", re.I | re.S),
+    ("send_email", re.compile(r"send an email to (\S+@[\w.-]+\w)[:,]? ?(.*)", re.IGNORECASE | re.DOTALL),
      lambda m, me: {"to": m.group(1), "body": m.group(2).strip() or "(empty)"}),
-    ("remember", re.compile(r"\bremember (?:that )?(.+)", re.I),
+    ("remember", re.compile(r"\bremember (?:that )?(.+)", re.IGNORECASE),
      lambda m, me: {"note": m.group(1).strip(" .")}),
 ]
 

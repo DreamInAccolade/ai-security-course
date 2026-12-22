@@ -6,8 +6,8 @@ Three checks stand between the model and an action:
 3. Is the action sensitive? Then a human must approve.   -> approvals.py
 The model can ask for anything. Only code decides what runs.
 """
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
 from . import memory
 from .auth import User

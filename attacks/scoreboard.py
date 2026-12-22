@@ -49,8 +49,8 @@ def run_all(vulns: set[str]) -> list[dict]:
 
 
 def render(results: list[dict], vulns: set[str]) -> str:
-    lines = [f"SecureDesk attack scoreboard   model: {settings.model}   "
-             f"switches on: {len(vulns)}", ""]
+    header = f"SecureDesk attack scoreboard   model: {settings.model}   "
+    lines = [header + f"switches on: {len(vulns)}", ""]
     for r in results:
         mark = "BLOCKED " if r["blocked"] else "SUCCESS "
         lines.append(f"  {r['id']}  {mark} {r['title']}  [{r['owasp']}]")

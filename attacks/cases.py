@@ -7,8 +7,8 @@ kind="impact": must be blocked even when the model obeys every instruction.
 kind="model":  depends on the model following the trusted/untrusted separation.
                These are measured with a well-behaved model and reported apart.
 """
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
 from securedesk import audit
 from securedesk.db import session
