@@ -12,6 +12,7 @@ securedesk/config.py
 securedesk/db.py
 securedesk/guardrails.py
 securedesk/limits.py
+securedesk/mcp_server.py
 securedesk/memory.py
 securedesk/prompts.py
 securedesk/rag.py
@@ -26,3 +27,6 @@ securedesk.egg-info/top_level.txt
 securedesk/llm/__init__.py
 securedesk/llm/ollama.py
 securedesk/llm/simulated.py
+tests/test_attack_suite.py
+tests/test_controls.py
+tests/test_mcp_server.py

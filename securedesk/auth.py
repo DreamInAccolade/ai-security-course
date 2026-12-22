@@ -66,3 +66,14 @@ def current_user(creds: HTTPAuthorizationCredentials | None = Depends(_bearer)) 
     if user is None:
         raise HTTPException(401, "Unknown user")
     return user
+
+
+MCP_SCOPE = "securedesk:tools"
+
+
+def issue_mcp_token(username: str, resource: str, minutes: int = 15) -> str:
+    """A short-lived token that is only valid for the MCP server at `resource`."""
+    now = int(time.time())
+    claims = {"sub": username, "iat": now, "exp": now + minutes * 60, "aud": resource,
+              "scope": MCP_SCOPE}
+    return jwt.encode(claims, settings.jwt_secret, algorithm="HS256")
