@@ -6,10 +6,10 @@ WORKDIR /app
 # The app does not run as root inside the container.
 RUN useradd --create-home --uid 10001 securedesk && mkdir /data && chown securedesk /data
 
-COPY pyproject.toml README.md ./
+COPY pyproject.toml README.md constraints.txt ./
 COPY securedesk ./securedesk
 COPY attacks ./attacks
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir . -c constraints.txt
 
 USER securedesk
 ENV SECUREDESK_DB=/data/securedesk.db

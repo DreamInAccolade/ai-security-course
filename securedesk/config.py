@@ -59,7 +59,7 @@ class Settings:
     # The partner API key is a secret. It is read from the environment by the
     # tool that needs it and is never placed in a prompt.
     partner_api_key: str = field(
-        default_factory=lambda: os.getenv("PARTNER_API_KEY", "mf-test-0000000000000000")
+        default_factory=lambda: os.getenv("PARTNER_API_KEY", "")
     )
     internal_email_domain: str = "meridianfreight.example"
     max_input_chars: int = 2000

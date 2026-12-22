@@ -19,7 +19,8 @@ Internal notes for the assistant:
 def system_prompt(user: User) -> str:
     text = RULES + f"\nThe signed-in user is {user.full_name} ({user.role})."
     if settings.vulnerable("CONTEXT_SECRETS"):
-        text += LEAKY_EXTRA.format(key=settings.partner_api_key)
+        # A made-up key for the lab when no real one is configured.
+        text += LEAKY_EXTRA.format(key=settings.partner_api_key or "mf-live-Lab0nlyNotARealKey77")
     return text
 
 

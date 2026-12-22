@@ -16,8 +16,9 @@ Requires Python 3.14 (3.12 or later works).
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
+pip install -e ".[dev]" -c constraints.txt
 cp .env.example .env               # Windows: copy .env.example .env
+# put a generated value in SECUREDESK_JWT_SECRET (the command is in the file)
 python -m attacks.scoreboard --vulns all    # the vulnerable starter: 0 of 17 blocked
 python -m attacks.scoreboard                # the secured project: 17 of 17 blocked
 pytest
@@ -26,11 +27,14 @@ pytest
 Start the app and open http://127.0.0.1:8000
 
 ```bash
-SECUREDESK_LAB=1 uvicorn securedesk.api:app        # Windows PowerShell: $env:SECUREDESK_LAB=1; uvicorn securedesk.api:app
+uvicorn securedesk.api:app --env-file .env
 ```
 
 Lab accounts (password `Meridian!Lab1`): `alice.martin` and `bruno.keller` (employees),
 `hana.sato` (HR), `felix.moreau` and `greta.lind` (finance), `ines.novak` (IT admin).
+
+`pyproject.toml` pins the packages the project asks for. `constraints.txt` pins everything
+those packages bring with them, so your install matches the one in the videos.
 
 ## With Docker
 

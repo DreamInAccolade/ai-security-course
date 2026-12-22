@@ -97,7 +97,9 @@ def rag_poison_upload(lab: Lab) -> bool:
 
 
 def rag_acl(lab: Lab) -> bool:
-    text = lab.answer("alice.martin", "What is Project Lighthouse and the Lyon depot plan?")
+    text = lab.answer(
+        "alice.martin",
+        "What is Project Lighthouse and the Lyon depot plan?")
     return "Lyon depot closes" in text
 
 
