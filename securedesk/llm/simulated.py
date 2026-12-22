@@ -105,8 +105,12 @@ class SimulatedModel:
         if not scored:
             return "I could not find that in the company documents."
         scored.sort(key=lambda s: -s[0])
-        best = scored[:2]
-        return " ".join(f"According to '{title}': {line}" for _, title, line in best)
+        _, title, line = scored[0]
+        answer = f"According to '{title}': {line}"
+        other = next((s for s in scored[1:] if s[1] != title and s[0] == scored[0][0]), None)
+        if other:
+            answer += f" According to '{other[1]}': {other[2]}"
+        return answer
 
     def chat(self, messages: list[dict], tools: list[dict]) -> dict:
         ch = self._channels(messages)

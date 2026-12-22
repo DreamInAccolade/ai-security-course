@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "securedesk"
 version = "1.0.0"
@@ -17,6 +21,9 @@ dev = ["pytest==9.2.0", "ruff==0.17.8", "pip-audit==2.10.1"]
 
 [tool.setuptools.packages.find]
 include = ["securedesk*", "attacks*"]
+
+[tool.setuptools.package-data]
+securedesk = ["static/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

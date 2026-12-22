@@ -1,7 +1,9 @@
 """The HTTP API of SecureDesk."""
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from . import agent, approvals, audit, auth, rag
@@ -42,6 +44,18 @@ class DecisionIn(BaseModel):
 
 class VulnsIn(BaseModel):
     vulns: str
+
+
+INDEX = Path(__file__).parent / "static" / "index.html"
+# The page may only load its own scripts and images: a second barrier against
+# an answer that tries to send data to another site.
+CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"
+
+
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+def index():
+    headers = {} if settings.vulnerable("UNSAFE_OUTPUT") else {"Content-Security-Policy": CSP}
+    return HTMLResponse(INDEX.read_text(encoding="utf-8"), headers=headers)
 
 
 @app.get("/health")

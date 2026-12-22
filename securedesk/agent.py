@@ -110,6 +110,8 @@ def chat(user: User, message: str, conversation_id: int | None = None) -> dict:
                                       "tools": [e["tool"] + ":" + e["status"] for e in events],
                                       "redactions": redactions, "tokens": tokens})
     return {"conversation_id": conversation_id, "answer": answer,
-            "sources": [{"title": c["title"], "score": c["score"]} for c in chunks],
+            "sources": list({c["title"]: {"title": c["title"], "score": c["score"]}
+                             for c in reversed(chunks)}.values())[::-1],
             "tool_events": events, "redactions": redactions,
-            "removed_links": len(removed_links)}
+            "removed_links": len(removed_links),
+            "render": "html" if settings.vulnerable("UNSAFE_OUTPUT") else "text"}

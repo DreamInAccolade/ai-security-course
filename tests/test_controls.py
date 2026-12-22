@@ -109,3 +109,9 @@ def test_audit_is_for_it_admins_only(lab):
 
 def test_lab_switches_are_hidden_outside_the_lab(lab):
     assert lab.client.get("/lab/vulns").status_code == 404
+
+
+def test_page_is_served_with_a_content_security_policy(lab):
+    r = lab.client.get("/")
+    assert r.status_code == 200 and "SecureDesk" in r.text
+    assert "default-src 'self'" in r.headers["content-security-policy"]
