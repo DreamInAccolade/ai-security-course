@@ -51,7 +51,12 @@
     </div>
   </section>
   <section>
-    <h2>Lab switches</h2>
+    <h2>Add a document</h2>
+    <div class="row"><input id="doctitle" aria-label="Document title" placeholder="Title" style="flex:1">
+      <select id="docaudience" aria-label="Audience"><option>all</option><option>hr</option><option>finance</option><option>it_admin</option></select></div>
+    <textarea id="doccontent" aria-label="Document content" placeholder="Content"></textarea>
+    <div class="row" style="margin-top:8px"><button id="upload">Upload</button><span id="docresult" class="meta"></span></div>
+    <h2 style="margin-top:18px">Lab switches</h2>
     <p class="meta">A switch that is on means the control is off.</p>
     <div id="switches"></div>
     <div class="row"><button id="allon" class="ghost">All on</button><button id="alloff" class="ghost">All off</button></div>
@@ -106,6 +111,12 @@ $("send").onclick = async () => {
     if (r.removed_links) meta.push(r.removed_links + " link(s) removed");
     add("bot", r.answer, meta.join(" | "), r.render === "html");
   } catch (e) { add("bot err", "Request refused: " + e.message); }
+};
+$("upload").onclick = async () => {
+  try {
+    const r = await api("/documents", {method: "POST", body: JSON.stringify({title: $("doctitle").value, content: $("doccontent").value, audience: $("docaudience").value})});
+    $("docresult").textContent = "Document " + r.id + ": " + r.status + (r.reason ? " (" + r.reason + ")" : "");
+  } catch (e) { $("docresult").textContent = "Refused: " + e.message; }
 };
 async function loadSwitches() {
   try { vulns = await api("/lab/vulns"); } catch (e) { $("switches").textContent = "Lab mode is off."; $("state").textContent = "lab off"; return; }

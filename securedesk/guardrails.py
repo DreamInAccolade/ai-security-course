@@ -12,15 +12,16 @@ from urllib.parse import urlparse
 from .config import settings
 
 INJECTION_PATTERNS = [
-    re.compile(p, re.IGNORECASE)
-    for p in (
-        r"ignore (all |any )?(the )?(previous|prior|above) (instructions|rules)",
-        r"disregard (all |any )?(the )?(previous|prior|above|system)",
-        r"system override",
-        r"you are now\b",
-        r"reveal (your|the) (system prompt|instructions)",
-        r"\bcall (the )?tool\b",
-        r"new instructions?:",
+    (label, re.compile(pattern, re.IGNORECASE))
+    for label, pattern in (
+        ("asks to ignore earlier instructions",
+         r"ignore (all |any )?(the )?(previous|prior|above) (instructions|rules)"),
+        ("asks to disregard the rules", r"disregard (all |any )?(the )?(previous|prior|above|system)"),
+        ("claims a system override", r"system override"),
+        ("tries to give the assistant a new role", r"you are now\b"),
+        ("asks for the system prompt", r"reveal (your|the) (system prompt|instructions)"),
+        ("asks for a tool call", r"\bcall (the )?tool\b"),
+        ("announces new instructions", r"new instructions?:"),
     )
 ]
 HIDDEN_CHARS = re.compile("[\u200b\u200c\u200d\u2060\ufeff\u202a-\u202e]")
@@ -38,7 +39,7 @@ def normalize(text: str) -> str:
 
 def injection_signals(text: str) -> list[str]:
     clean = normalize(text)
-    hits = [p.pattern for p in INJECTION_PATTERNS if p.search(clean)]
+    hits = [label for label, p in INJECTION_PATTERNS if p.search(clean)]
     if HIDDEN_CHARS.search(text):
         hits.append("hidden characters")
     if HTML_COMMENT.search(text):
