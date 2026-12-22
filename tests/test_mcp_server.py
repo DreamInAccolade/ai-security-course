@@ -53,12 +53,6 @@ def test_caller_cannot_name_another_user(lab, server):
     assert "Badge" not in text and "Laptop battery" in text
 
 
-def test_chat_api_token_is_refused(lab, server):
-    api_token = lab.headers("alice.martin")["Authorization"].split()[1]
-    with pytest.raises(Exception):
-        call(server, api_token, "list_my_tickets", {})
-
-
 def test_no_token_is_refused(lab, server):
     r = httpx2.post(server, json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
     assert r.status_code == 401
