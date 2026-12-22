@@ -1,0 +1,118 @@
+"""The HTTP API of SecureDesk."""
+from contextlib import asynccontextmanager
+
+from fastapi import Depends, FastAPI, HTTPException
+from pydantic import BaseModel, Field
+
+from . import agent, approvals, audit, auth, rag
+from .auth import User, current_user
+from .config import VULNS, parse_vulns, settings
+from .db import session
+from .seed import seed
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    seed()
+    yield
+
+
+app = FastAPI(title="SecureDesk", version="1.0.0", lifespan=lifespan)
+
+
+class LoginIn(BaseModel):
+    username: str = Field(max_length=64)
+    password: str = Field(max_length=128)
+
+
+class ChatIn(BaseModel):
+    message: str = Field(min_length=1)
+    conversation_id: int | None = None
+
+
+class DocumentIn(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    content: str = Field(min_length=1)
+    audience: str = "all"
+
+
+class DecisionIn(BaseModel):
+    approve: bool
+
+
+class VulnsIn(BaseModel):
+    vulns: str
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "model": settings.model, "vulnerabilities_on": len(settings.vulns)}
+
+
+@app.post("/auth/login")
+def login(body: LoginIn):
+    return {"access_token": auth.login(body.username, body.password), "token_type": "bearer"}
+
+
+@app.get("/me")
+def me(user: User = Depends(current_user)):
+    return {"username": user.username, "full_name": user.full_name, "role": user.role}
+
+
+@app.post("/chat")
+def chat(body: ChatIn, user: User = Depends(current_user)):
+    return agent.chat(user, body.message, body.conversation_id)
+
+
+@app.get("/conversations/{conversation_id}")
+def conversation(conversation_id: int, user: User = Depends(current_user)):
+    with session() as conn:
+        row = conn.execute("SELECT * FROM conversations WHERE id = ?",
+                           (conversation_id,)).fetchone()
+        if row is None or (row["owner"] != user.username
+                           and not settings.vulnerable("CROSS_USER")):
+            raise HTTPException(404, "Conversation not found")
+        rows = conn.execute("SELECT role, content FROM messages WHERE conversation_id = ?"
+                            " ORDER BY id", (conversation_id,)).fetchall()
+    return {"id": conversation_id, "owner": row["owner"], "messages": [dict(r) for r in rows]}
+
+
+@app.post("/documents", status_code=201)
+def upload_document(body: DocumentIn, user: User = Depends(current_user)):
+    return rag.ingest(user, body.title, body.content, body.audience)
+
+
+@app.get("/approvals")
+def list_approvals(user: User = Depends(current_user)):
+    return approvals.pending_for(user)
+
+
+@app.post("/approvals/{approval_id}/decision")
+def decide(approval_id: int, body: DecisionIn, user: User = Depends(current_user)):
+    return approvals.decide(user, approval_id, body.approve)
+
+
+@app.get("/audit")
+def audit_log(user: User = Depends(current_user)):
+    if user.role != "it_admin":
+        raise HTTPException(403, "IT administrators only")
+    return audit.recent()
+
+
+def _lab():
+    if not settings.lab_enabled:
+        raise HTTPException(404, "Not found")
+
+
+@app.get("/lab/vulns", dependencies=[Depends(_lab)])
+def get_vulns():
+    return {name: {"on": name in settings.vulns, "about": about} for name, about in VULNS.items()}
+
+
+@app.put("/lab/vulns", dependencies=[Depends(_lab)])
+def set_vulns(body: VulnsIn):
+    try:
+        settings.vulns = parse_vulns(body.vulns)
+    except ValueError as err:
+        raise HTTPException(422, str(err)) from None
+    return {"on": sorted(settings.vulns)}
