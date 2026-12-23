@@ -5,6 +5,8 @@ from . import redaction
 from .config import settings
 from .db import session
 
+MAX_DETAIL = 2000  # a longer detail is cut, and stays valid JSON
+
 
 def log(actor: str, event: str, detail: dict | str, severity: str = "info") -> None:
     text = detail if isinstance(detail, str) else json.dumps(detail, ensure_ascii=False)
@@ -15,7 +17,8 @@ def log(actor: str, event: str, detail: dict | str, severity: str = "info") -> N
     with session() as conn:
         conn.execute(
             "INSERT INTO audit (actor, event, severity, detail) VALUES (?, ?, ?, ?)",
-            (actor, event, severity, text[:2000]),
+            (actor, event, severity, text if len(text) <= MAX_DETAIL else json.dumps(
+                {"cut": True, "start": text[:MAX_DETAIL - 100]}, ensure_ascii=False)),
         )
 
 

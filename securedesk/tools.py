@@ -157,6 +157,11 @@ REGISTRY = {t.name: t for t in (
     Tool("remember", "Save a note the user asked to remember.", _schema(note="string"), EVERYONE,
          remember),
 )}
+# --- lecture 36: a misspelled name must not leave a tool on ---
+_unknown = settings.disabled_tools - set(REGISTRY)
+if _unknown:
+    raise SystemExit(f"SECUREDESK_DISABLED_TOOLS: unknown tool {', '.join(sorted(_unknown))}")
+# --- end lecture 36 ---
 
 
 def tools_for(user: User) -> list[Tool]:

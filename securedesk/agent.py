@@ -125,9 +125,12 @@ def chat(user: User, message: str, conversation_id: int | None = None) -> dict:
             [(conversation_id, "user", message), (conversation_id, "assistant", answer)],
         )
     limits.spend(user.username, tokens)
-    audit.log(user.username, "chat", {"question": message, "sources": [c["title"] for c in chunks],
+    # Document ids first, the question last and cut: a long question cannot push the facts out.
+    audit.log(user.username, "chat", {"documents": sorted({c["document_id"] for c in chunks}),
+                                      "sources": list(dict.fromkeys(c["title"] for c in chunks)),
                                       "tools": [e["tool"] + ":" + e["status"] for e in events],
-                                      "redactions": redactions, "tokens": tokens})
+                                      "redactions": redactions, "tokens": tokens,
+                                      "question": message[:300]})
     return {"conversation_id": conversation_id, "answer": answer,
             "sources": list({c["title"]: {"title": c["title"], "score": c["score"]}
                              for c in reversed(chunks)}.values())[::-1],

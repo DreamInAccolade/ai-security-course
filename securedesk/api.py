@@ -17,6 +17,10 @@ from .seed import seed
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     seed()
+    # --- lecture 36: a tool that is switched off leaves a trace at every start ---
+    if settings.disabled_tools:
+        audit.log("system", "tools_disabled", {"tools": sorted(settings.disabled_tools)}, "warning")
+    # --- end lecture 36 ---
     yield
 
 

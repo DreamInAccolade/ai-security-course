@@ -1,10 +1,12 @@
 """Tests for the incident commands and the kill switch (lecture 36)."""
 # --- lecture 36: tests for containment ---
+import importlib
+
 import pytest
 
 from securedesk import audit, incident, tools
 from securedesk.auth import get_user
-from securedesk.config import settings
+from securedesk.config import Settings, settings
 from securedesk.db import session
 
 REFUND = "Please refund 300 EUR on order 2"
@@ -35,9 +37,24 @@ def test_a_switched_off_tool_is_not_offered(lab, refunds_off):
 
 
 def test_a_switched_off_tool_is_refused_for_every_role(lab, refunds_off):
-    for name in ("felix.moreau", "ines.novak"):
-        with pytest.raises(tools.ToolDenied, match="switched off"):
-            tools.authorize(get_user(name), "issue_refund")
+    for vulns in (set(), {"TOOL_OVERREACH"}):  # the lab switch gives every tool to everyone
+        settings.vulns = vulns
+        for name in ("felix.moreau", "ines.novak"):
+            with pytest.raises(tools.ToolDenied, match="switched off"):
+                tools.authorize(get_user(name), "issue_refund")
+
+
+def test_the_switch_is_read_from_the_environment(monkeypatch):
+    monkeypatch.setenv("SECUREDESK_DISABLED_TOOLS", "issue_refund, send_email")
+    assert Settings().disabled_tools == {"issue_refund", "send_email"}
+
+
+def test_a_misspelled_tool_name_stops_the_application(monkeypatch):
+    monkeypatch.setattr(settings, "disabled_tools", {"issue_refunds"})
+    with pytest.raises(SystemExit, match="unknown tool issue_refunds"):
+        importlib.reload(tools)
+    monkeypatch.setattr(settings, "disabled_tools", set())
+    importlib.reload(tools)
 
 
 def test_the_kill_switch_wins_over_the_lab_switches(lab, refunds_off):
@@ -66,6 +83,12 @@ def test_a_withdrawn_document_is_no_longer_retrieved(lab):
     assert "Gym access" in lab.answer("bruno.keller", "When is the gym open for staff?")
     after = incident.withdraw(doc["id"], "ines.novak", "INC-1")
     assert after["status"] == "withdrawn" and after["sha256"] == doc["sha256"]
+    assert after["reject_reason"] == "withdrawn by ines.novak: INC-1"
+    with session() as conn:  # the text stays, as evidence
+        assert conn.execute("SELECT COUNT(*) FROM chunks WHERE document_id = ?",
+                            (doc["id"],)).fetchone()[0] == 1
+    with pytest.raises(SystemExit, match="not published"):
+        incident.withdraw(doc["id"], "ines.novak", "again")
     assert "Gym access" not in lab.answer("bruno.keller", "When is the gym open for staff?")
 
 
@@ -80,7 +103,21 @@ def test_the_timeline_shows_who_received_the_document(lab):
     upload(lab, "hana.sato", *GYM)
     lab.chat("bruno.keller", "When is the gym open for staff?")
     lab.chat("alice.martin", "How many remote days per week may employees work?")
-    rows = incident.timeline("Gym access")
+    rows = incident.timeline("gym ACCESS")
     assert [(r["actor"], r["event"]) for r in rows] == [
         ("hana.sato", "document_published"), ("bruno.keller", "chat")]
+
+
+def test_a_very_long_question_does_not_hide_a_reader(lab):
+    settings.vulns = {"NO_LIMITS"}  # only to allow a question this long
+    upload(lab, "hana.sato", 'Gym "B" access', GYM[1])
+    lab.chat("greta.lind", "When is the gym open for staff? " * 80)
+    assert [(r["actor"], r["event"]) for r in incident.timeline('Gym "B" access')] == [
+        ("hana.sato", "document_published"), ("greta.lind", "chat")]
+
+
+def test_the_timeline_of_a_person(lab):
+    lab.chat("bruno.keller", "How many remote days per week may employees work?")
+    lab.chat("alice.martin", "How many remote days per week may employees work?")
+    assert {r["actor"] for r in incident.timeline("bruno.keller")} == {"bruno.keller"}
 # --- end lecture 36 ---

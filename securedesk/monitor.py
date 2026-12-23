@@ -24,7 +24,17 @@ RULES = [
     ("step_limit", 1, "an agent loop was stopped"),
     ("budget_exhausted", 1, "the daily budget is spent"),
 ]
+DOCUMENT_READERS = 2
 FAST_APPROVAL_SECONDS = 5
+
+
+def _detail(row: dict) -> dict:
+    """The detail of an event as a dictionary. A line that cannot be read is empty, not a crash."""
+    try:
+        detail = json.loads(row["detail"])
+    except ValueError:
+        return {}
+    return detail if isinstance(detail, dict) else {}
 
 
 def events(minutes: int = 60) -> list[dict]:
@@ -46,12 +56,20 @@ def alerts(rows: list[dict]) -> list[str]:
         for (name, actor), count in sorted(per_actor.items()):
             if name == event and count >= limit:
                 found.append(f"{actor}: {meaning} ({event} x{count})")
+    # The same document raising signals for several readers: look at the document.
+    readers: dict[str, set[str]] = {}
+    for r in rows:
+        where = _detail(r).get("where")
+        if r["event"] == "injection_signal" and where not in (None, "input"):
+            readers.setdefault(where, set()).add(r["actor"])
+    for where, actors in sorted(readers.items()):
+        if len(actors) >= DOCUMENT_READERS:
+            found.append(f"document {where!r}: injection signals for {len(actors)} readers")
     # An approval given seconds after the request was probably not read.
-    asked = {json.loads(r["detail"])["id"]: r["ts"] for r in rows
-             if r["event"] == "approval_requested"}
+    asked = {_detail(r).get("id"): r["ts"] for r in rows if r["event"] == "approval_requested"}
     for r in rows:
         if r["event"] == "approval_approved":
-            request_id = json.loads(r["detail"])["id"]
+            request_id = _detail(r).get("id")
             if request_id in asked:
                 waited = (datetime.fromisoformat(r["ts"])
                           - datetime.fromisoformat(asked[request_id])).total_seconds()

@@ -2,8 +2,10 @@
 
     python -m securedesk.preflight
 
-Exit code 1 while a check fails. A script cannot check everything: the rest of
-the list is in docs/production-checklist.md.
+Run it where the application runs, with its settings and its database: it only
+sees this folder. Run it after the last restart, because a change in .env does
+nothing until then. Exit code 1 while a check fails. A script cannot check
+everything: the rest of the list is in docs/production-checklist.md.
 """
 import os
 import sqlite3
@@ -38,19 +40,20 @@ def _secretscan_clean() -> bool:
     return r.returncode == 0
 
 
-def _lab_accounts() -> int:
+def _accounts() -> tuple[int, int]:
+    """(accounts in the database, accounts that still use the lab password)."""
     try:
         with session() as conn:
             rows = conn.execute("SELECT password_hash FROM users").fetchall()
-    except sqlite3.OperationalError:  # no database yet
-        return 0
-    return sum(verify_password(LAB_PASSWORD, r["password_hash"]) for r in rows)
+    except sqlite3.OperationalError:  # no database here
+        return 0, 0
+    return len(rows), sum(verify_password(LAB_PASSWORD, r["password_hash"]) for r in rows)
 
 
 def checks() -> list[tuple[bool, str, str]]:
     """Each check: (passed, what is checked, what to do when it fails)."""
     secret = os.getenv("SECUREDESK_JWT_SECRET") or ""
-    lab_accounts = _lab_accounts()
+    accounts, lab_accounts = _accounts()
     return [
         (set(BUILT) == set(VULNS), f"Every control is built ({len(BUILT)} of {len(VULNS)})",
          "finish the missing controls: python -m attacks.scoreboard"),
@@ -60,8 +63,8 @@ def checks() -> list[tuple[bool, str, str]]:
          "set SECUREDESK_LAB=0"),
         (len(secret) >= MIN_SECRET_CHARS, "The signing secret is set, and long enough",
          "set SECUREDESK_JWT_SECRET from your secret store"),
-        (settings.model != "simulated", "A real model is configured",
-         "set SECUREDESK_MODEL and OLLAMA_MODEL"),
+        (settings.model == "ollama" and bool(settings.ollama_model), "A real model is configured",
+         "set SECUREDESK_MODEL=ollama and OLLAMA_MODEL"),
         (settings.gullibility == "normal", "The test-only worst-case mode is off",
          "remove SECUREDESK_GULLIBILITY"),
         (bool(settings.partner_api_key), "The partner key comes from the environment",
@@ -70,14 +73,15 @@ def checks() -> list[tuple[bool, str, str]]:
          "git rm --cached .env, then change every secret that was in it"),
         (_secretscan_clean(), "No secret in the tracked files",
          "python tools/secretscan.py"),
-        (lab_accounts == 0, "No account uses the public lab password",
-         f"{lab_accounts} account(s) do: connect your identity provider"),
+        (accounts > 0 and lab_accounts == 0, "No account uses the public lab password",
+         f"{lab_accounts} account(s) do: connect your identity provider" if accounts
+         else f"no account found in {settings.db_path}: run this where the application runs"),
     ]
 
 
 def main() -> int:
     results = checks()
-    print("SecureDesk production preflight")
+    print("SecureDesk production preflight (the settings and the database of this folder)")
     for passed, what, fix in results:
         print(f"  {'PASS' if passed else 'FAIL'}  {what}" + ("" if passed else f"\n        -> {fix}"))
     good = sum(passed for passed, _, _ in results)

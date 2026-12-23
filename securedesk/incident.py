@@ -8,6 +8,7 @@
 deleted: the record, its text and its hash stay as evidence.
 """
 import argparse
+import json
 
 from dotenv import load_dotenv
 
@@ -18,11 +19,29 @@ from .db import session
 
 
 def timeline(text: str) -> list[dict]:
-    """Every audit event whose actor or detail mentions the text, oldest first."""
+    """Every audit event about a user or a document, oldest first.
+
+    The text is a username, a document title or a part of one (any case). A chat
+    event is found through the ids of the documents it used, so a title that the
+    log cut or escaped is still found.
+    """
+    needle = text.lower()
     with session() as conn:
-        rows = conn.execute("SELECT * FROM audit WHERE actor = ? OR instr(detail, ?) > 0"
-                            " ORDER BY id", (text, text)).fetchall()
-    return [dict(r) for r in rows]
+        ids = {r["id"] for r in conn.execute("SELECT id, title FROM documents")
+               if needle in r["title"].lower()}
+        rows = [dict(r) for r in conn.execute("SELECT * FROM audit ORDER BY id")]
+    found = []
+    for row in rows:
+        try:
+            detail = json.loads(row["detail"])
+        except ValueError:
+            detail = {}
+        detail = detail if isinstance(detail, dict) else {}
+        about_document = (ids & set(detail.get("documents", []))
+                          or (row["event"].startswith("document_") and detail.get("id") in ids))
+        if row["actor"].lower() == needle or needle in row["detail"].lower() or about_document:
+            found.append(row)
+    return found
 
 
 def document(document_id: int) -> dict | None:
@@ -37,6 +56,8 @@ def withdraw(document_id: int, by: str, reason: str) -> dict:
     doc = document(document_id)
     if doc is None:
         raise SystemExit(f"No document {document_id}")
+    if doc["status"] != "published":
+        raise SystemExit(f"Document {document_id} is {doc['status']}, not published: nothing to do")
     with session() as conn:
         conn.execute("UPDATE documents SET status = 'withdrawn', reject_reason = ? WHERE id = ?",
                      (f"withdrawn by {by}: {reason}", document_id))

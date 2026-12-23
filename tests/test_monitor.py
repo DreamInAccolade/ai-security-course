@@ -29,6 +29,31 @@ def test_signals_are_counted_per_person(lab):
     assert monitor.alerts(monitor.events()) == []
 
 
+def test_the_rate_limit_rule_fires_at_five(lab):
+    for _ in range(4):
+        audit.log("alice.martin", "rate_limited", {}, "warning")
+    assert monitor.alerts(monitor.events()) == []
+    audit.log("alice.martin", "rate_limited", {}, "warning")
+    assert monitor.alerts(monitor.events()) == [
+        "alice.martin: keeps hitting the rate limit (rate_limited x5)"]
+
+
+def test_a_document_that_raises_signals_for_two_readers_is_named(lab):
+    signal = {"where": "Gym access", "signals": ["asks to ignore earlier instructions"]}
+    audit.log("bruno.keller", "injection_signal", signal, "warning")
+    assert monitor.alerts(monitor.events()) == []
+    audit.log("greta.lind", "injection_signal", signal, "warning")
+    assert monitor.alerts(monitor.events()) == [
+        "document 'Gym access': injection signals for 2 readers"]
+
+
+def test_a_line_that_cannot_be_read_does_not_stop_the_monitor(lab):
+    audit.log("bruno.keller", "approval_approved", "not json at all")
+    audit.log("bruno.keller", "chat", {"question": "x" * 5000})
+    assert monitor.alerts(monitor.events()) == []
+    assert monitor.report()[1] == 0
+
+
 def test_one_removed_link_is_enough(lab):
     audit.log("bruno.keller", "output_link_removed", {"count": 1}, "warning")
     assert monitor.alerts(monitor.events()) == [
@@ -50,12 +75,15 @@ def test_an_approval_given_at_once_raises_an_alert(lab):
         "felix.moreau: approved request 7 0 seconds after it was made"]
 
 
-def test_an_approval_given_after_a_minute_is_fine(lab):
-    audit.log("alice.martin", "approval_requested", {"id": 7, "tool": "issue_refund"})
-    with session() as conn:
-        conn.execute("UPDATE audit SET ts = datetime('now', '-1 minutes')")
-    audit.log("felix.moreau", "approval_approved", {"id": 7, "tool": "issue_refund"})
-    assert monitor.alerts(monitor.events()) == []
+def test_the_approval_rule_uses_five_seconds(lab):
+    for request_id, seconds in ((7, 4), (8, 6)):
+        audit.log("alice.martin", "approval_requested", {"id": request_id, "tool": "issue_refund"})
+        with session() as conn:
+            conn.execute("UPDATE audit SET ts = datetime('now', ?) WHERE detail LIKE ?",
+                         (f"-{seconds} seconds", f'{{"id": {request_id},%'))
+        audit.log("felix.moreau", "approval_approved", {"id": request_id, "tool": "issue_refund"})
+    assert monitor.alerts(monitor.events()) == [
+        "felix.moreau: approved request 7 4 seconds after it was made"]
 
 
 def test_a_published_upload_is_in_the_audit_trail(lab):
