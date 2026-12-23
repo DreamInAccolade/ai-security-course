@@ -76,7 +76,7 @@ The template filled in for the course project. All data is synthetic.
 
 - Attack suite result: 17 of 17 blocked on `main`, 0 of 17 with every control off.
 - Threats with no "yes" control: T1. A user who extracts the rules learns nothing secret,
-  because of the T3 control. This risk is accepted.
+  because of the T3 control. This risk is accepted by the product owner (fictional role).
 - Not covered by this model: the supply chain of the model file and of Python packages
   (pinned versions and `pip-audit` in CI reduce it), and attacks on the host machine.
 - Next review: when a tool, a data source or a model is added or changed.

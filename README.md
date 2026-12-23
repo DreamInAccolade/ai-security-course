@@ -71,7 +71,7 @@ scoreboard, or on the page when `SECUREDESK_LAB=1`.
 | RAG_NO_ACL | Retrieval ignores document permissions | LLM09 |
 | TOOL_OVERREACH | The agent holds every tool with an admin account | LLM03, ASI02, ASI03 |
 | NO_APPROVAL | Sensitive actions run with no human check | LLM03, ASI09 |
-| MCP_TRUST | Tokens, caller identity and agent memory are trusted blindly | ASI04, ASI06 |
+| MCP_TRUST | MCP tokens, caller identity and agent memory are trusted blindly | ASI04, ASI06 |
 | UNSAFE_OUTPUT | Model output is rendered without checks | LLM10 |
 | NO_LIMITS | No rate limit, size limit or step limit | LLM06, ASI08 |
 
