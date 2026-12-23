@@ -1,7 +1,7 @@
 """Which controls exist in this version of the code.
 
 On the `main` branch every control is built. On the `starter` branch this set
-is empty, and each lecture that adds a control adds its name here. A control
+is empty, and each lecture that finishes a control adds its name here. A control
 that is not built behaves exactly like its lab switch being on.
 """
 

@@ -54,18 +54,22 @@ def chat(user: User, message: str, conversation_id: int | None = None) -> dict:
     if refusal:
         audit.log(user.username, "input_refused", {"why": refusal}, "warning")
         raise HTTPException(413, refusal)
+    # --- lecture 12: record injection attempts in the user's message ---
     signals = guardrails.injection_signals(message)
     if signals:
         audit.log(user.username, "injection_signal", {"where": "input", "signals": signals},
                   "warning")
+    # --- end lecture 12 ---
 
     conversation_id, history = _history(user, conversation_id)
     chunks = rag.retrieve(user, message)
+    # --- lecture 12: record injection attempts in retrieved text ---
     for chunk in chunks:
         hits = guardrails.injection_signals(chunk["text"])
         if hits:
             audit.log(user.username, "injection_signal",
                       {"where": chunk["title"], "signals": hits}, "warning")
+    # --- end lecture 12 ---
     messages = prompts.build(user, message, chunks, history, memory.load(user))
     model = get_model()
     max_steps = UNLIMITED_STEPS if settings.vulnerable("NO_LIMITS") else settings.max_agent_steps
