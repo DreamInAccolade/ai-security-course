@@ -110,6 +110,7 @@ def request_status(request_id: int) -> str:
         audit.log(user.username, "handle_denied", {"request_id": request_id}, "warning")
         return "No such request."
     # --- end lecture 27 ---
+    audit.log(user.username, "request_status_read", {"request_id": request_id})
     return f"Request {request_id}: {row['status']}. {row['summary']}"
 
 

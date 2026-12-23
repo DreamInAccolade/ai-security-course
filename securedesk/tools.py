@@ -102,8 +102,8 @@ def issue_refund(user: User, args: dict, ctx: dict) -> str:
 
 def send_email(user: User, args: dict, ctx: dict) -> str:
     to, body = str(args.get("to", "")), str(args.get("body", ""))[:2000]
-    domain = to.rsplit("@", 1)[-1].lower()
     # --- lecture 25: email stays inside the company ---
+    domain = to.rsplit("@", 1)[-1].lower()
     if not _overreach() and domain != settings.internal_email_domain:
         raise ToolDenied("Email can only be sent inside the company")
     # --- end lecture 25 ---
