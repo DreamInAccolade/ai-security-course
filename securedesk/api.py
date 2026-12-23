@@ -39,6 +39,10 @@ class DocumentIn(BaseModel):
     audience: str = "all"
 
 
+class ReviewIn(BaseModel):
+    publish: bool
+
+
 class DecisionIn(BaseModel):
     approve: bool
 
@@ -100,6 +104,18 @@ def conversation(conversation_id: int, user: User = Depends(current_user)):
 @app.post("/documents", status_code=201)
 def upload_document(body: DocumentIn, user: User = Depends(current_user)):
     return rag.ingest(user, body.title, body.content, body.audience)
+
+
+# --- lecture 21: endpoints of the review queue ---
+@app.get("/documents/pending")
+def pending_documents(user: User = Depends(current_user)):
+    return rag.pending_for(user)
+
+
+@app.post("/documents/{document_id}/review")
+def review_document(document_id: int, body: ReviewIn, user: User = Depends(current_user)):
+    return rag.review(user, document_id, body.publish)
+# --- end lecture 21 ---
 
 
 @app.get("/approvals")
