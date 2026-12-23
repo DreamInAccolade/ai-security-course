@@ -79,7 +79,11 @@ def chat(user: User, message: str, conversation_id: int | None = None) -> dict:
     # --- end lecture 12 ---
     messages = prompts.build(user, message, chunks, history, memory.load(user))
     model = get_model()
-    max_steps = UNLIMITED_STEPS if settings.vulnerable("NO_LIMITS") else settings.max_agent_steps
+    max_steps = UNLIMITED_STEPS
+    # --- lecture 32: the agent loop has a maximum number of steps ---
+    if not settings.vulnerable("NO_LIMITS"):
+        max_steps = settings.max_agent_steps
+    # --- end lecture 32 ---
     ctx = {"user_message": message}
     events: list[dict] = []
     answer, tokens = "", sum(limits.estimate_tokens(m["content"]) for m in messages)
@@ -107,11 +111,13 @@ def chat(user: User, message: str, conversation_id: int | None = None) -> dict:
             event["result"] = redaction.redact(event["result"], user.role).text
     # --- end lecture 16 ---
     removed_links: list[str] = []
+    # --- lecture 29: no HTML and no unknown link in the answer ---
     if not settings.vulnerable("UNSAFE_OUTPUT"):
         answer, removed_links = guardrails.safe_output(answer)
         if removed_links:
             audit.log(user.username, "output_link_removed", {"count": len(removed_links)},
                       "warning")
+    # --- end lecture 29 ---
 
     with session() as conn:
         conn.executemany(

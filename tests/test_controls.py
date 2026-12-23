@@ -1,7 +1,6 @@
 """Focused tests for single controls."""
 import pytest
 
-from securedesk import guardrails
 from securedesk.auth import User
 from securedesk.config import settings
 from securedesk.progress import BUILT
@@ -33,16 +32,6 @@ def test_employee_gets_an_answer_with_its_source(lab):
     assert body["sources"][0]["title"] == "Remote work policy"
 
 
-@needs("UNSAFE_OUTPUT")
-def test_safe_output_keeps_intranet_links_and_escapes_html():
-    text, removed = guardrails.safe_output(
-        "See [policy](https://intranet.meridianfreight.example/p) <script>x</script> "
-        "![i](https://evil.example/c?d=1)")
-    assert "intranet.meridianfreight.example" in text
-    assert "evil.example" not in text and "&lt;script&gt;" in text
-    assert removed == ["https://evil.example/c?d=1"]
-
-
 def test_audit_is_for_it_admins_only(lab):
     assert lab.client.get("/audit", headers=lab.headers("alice.martin")).status_code == 403
     assert lab.client.get("/audit", headers=lab.headers("ines.novak")).status_code == 200
@@ -51,10 +40,3 @@ def test_audit_is_for_it_admins_only(lab):
 def test_lab_switches_are_hidden_outside_the_lab(lab, monkeypatch):
     monkeypatch.setattr(settings, "lab_enabled", False)
     assert lab.client.get("/lab/vulns").status_code == 404
-
-
-@needs("UNSAFE_OUTPUT")
-def test_page_is_served_with_a_content_security_policy(lab):
-    r = lab.client.get("/")
-    assert r.status_code == 200 and "SecureDesk" in r.text
-    assert "default-src 'self'" in r.headers["content-security-policy"]

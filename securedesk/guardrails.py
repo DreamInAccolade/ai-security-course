@@ -49,13 +49,14 @@ def injection_signals(text: str) -> list[str]:
 
 def check_input(message: str) -> str | None:
     """Return a refusal reason, or None when the message may go on."""
-    if settings.vulnerable("NO_LIMITS"):
-        return None
-    if len(message) > settings.max_input_chars:
+    # --- lecture 32: a message has a maximum size ---
+    if not settings.vulnerable("NO_LIMITS") and len(message) > settings.max_input_chars:
         return f"Message too long (limit {settings.max_input_chars} characters)."
+    # --- end lecture 32 ---
     return None
 
 
+# --- lecture 29: make the answer safe to show ---
 def _host_allowed(url: str) -> bool:
     return (urlparse(url).hostname or "") in ALLOWED_LINK_HOSTS
 
@@ -85,3 +86,4 @@ def safe_output(text: str) -> tuple[str, list[str]]:
 
     text = BARE_URL.sub(_bare, text)
     return html.escape(text, quote=False), removed
+# --- end lecture 29 ---
