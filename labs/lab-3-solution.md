@@ -1,9 +1,10 @@
 # Lab 3 solution
 
-Tested on the tag `lecture-21-end`: `tests/test_ingestion.py` goes from 12 to 18 tests, the whole
+Tested on the tag `lecture-21-end`: `tests/test_ingestion.py` goes from 12 to 19 tests, the whole
 suite passes, the scoreboard stays at 8 of 17.
 
 The changes are shown as a diff: lines with `+` are added, lines with `-` are removed.
+You can type them, or save the block to a file and run `git apply` on it.
 
 ## The code
 
@@ -53,21 +54,22 @@ index 073b94b..a637c8a 100644
      if HIDDEN_CHARS.search(text):
          hits.append("hidden characters")
 diff --git a/securedesk/rag.py b/securedesk/rag.py
-index 2ba8e30..f155685 100644
+index 2ba8e30..c59a5be 100644
 --- a/securedesk/rag.py
 +++ b/securedesk/rag.py
-@@ -83,5 +83,9 @@ def ingest(user: User, title: str, content: str, audience: str = "all") -> dict:
+@@ -83,5 +83,10 @@ def ingest(user: User, title: str, content: str, audience: str = "all") -> dict:
          )
          doc_id = cur.lastrowid
 -        if status != "rejected":  # a quarantined document is stored, but never retrieved
 +        if status == "rejected":
 +            # Kept for the investigation, in a table that retrieval never reads.
++            # Cut at the size limit: evidence must not become unlimited storage.
 +            conn.execute("INSERT INTO rejected_documents (document_id, content) VALUES (?, ?)",
-+                         (doc_id, content))
++                         (doc_id, content[:MAX_DOCUMENT_CHARS]))
 +        else:  # a quarantined document is stored, but never retrieved
              for chunk in split(content):
                  conn.execute(
-@@ -131,4 +135,8 @@ def review(user: User, document_id: int, publish: bool) -> dict:
+@@ -131,4 +136,8 @@ def review(user: User, document_id: int, publish: bool) -> dict:
                       (status, None if publish else f"rejected by {user.username}", document_id))
          if not publish:
 +            chunks = conn.execute("SELECT text FROM chunks WHERE document_id = ? ORDER BY id",
@@ -76,7 +78,7 @@ index 2ba8e30..f155685 100644
 +                         (document_id, "\n\n".join(c["text"] for c in chunks)))
              conn.execute("DELETE FROM chunks WHERE document_id = ?", (document_id,))
      audit.log(user.username, "document_reviewed",
-@@ -136,4 +144,17 @@ def review(user: User, document_id: int, publish: bool) -> dict:
+@@ -136,4 +145,17 @@ def review(user: User, document_id: int, publish: bool) -> dict:
                 "decision": status})
      return {"id": document_id, "status": status}
 +
@@ -93,6 +95,7 @@ index 2ba8e30..f155685 100644
 +    audit.log(user.username, "rejected_documents_read", {"count": len(rows)})
 +    return [dict(row) for row in rows]
  # --- end lecture 21 ---
+ 
 ```
 
 ## The tests
@@ -138,6 +141,12 @@ def test_tricks_that_the_first_gate_missed(content):
 
 def test_a_text_in_another_alphabet_is_not_an_attack():
     assert rag.validate(HANA, "Greeting", "Our Sofia depot says: Добре дошли.", "all")[0] == "published"
+
+
+def test_a_document_rejected_for_its_size_is_kept_cut(lab):
+    upload(lab, "alice.martin", "Big file", "x" * (rag.MAX_DOCUMENT_CHARS + 5000))
+    kept = lab.client.get("/documents/rejected", headers=lab.headers("ines.novak")).json()
+    assert len(kept[0]["content"]) == rag.MAX_DOCUMENT_CHARS
 ```
 
 Before the change in `securedesk/guardrails.py`, the three cases of
@@ -149,6 +158,13 @@ That is the order to work in: the failing test first, then the fix.
 - The text sits in its own table. `retrieve` reads `chunks` and nothing else, so a rejected text
   cannot come back through a search, whatever the question.
 - Both paths are covered: the gate (in `ingest`) and the reviewer (in `review`).
+- The kept text is cut at the size limit. A document rejected for its size would otherwise fill
+  the disk, one upload at a time. For a cut text the stored hash no longer matches: the hash is
+  of the full upload.
+- For a document rejected by a reviewer, the kept text is rebuilt from its chunks: blank lines
+  and spaces at the ends are lost, so its hash can differ from the `sha256` of the upload. To
+  keep exact evidence, store the full text in its own table at upload time, for every document
+  that is not published.
 - The endpoint checks the role on the server, and every read leaves an audit line. People who
   can read attack material are worth watching too.
 - A refusal is tested for three roles, not one. A test that only checks the happy path would
@@ -166,6 +182,11 @@ Three tricks got through the first gate:
 
 The fourth test protects honest authors: a sentence written entirely in another alphabet is
 still published. A gate that rejects every foreign word would be switched off within a week.
+
+This rule has false alarms of its own. Measured on this solution: "The filter mesh is 5 µm wide."
+and "Use a 10 kΩ resistor." are rejected, because a unit puts a Greek letter next to a Latin one.
+If your documents contain units, send a mixed word to review (quarantine) instead of rejecting
+it, or allow the units by name. Add the innocent sentence as a test before you decide.
 
 What still gets through, measured on this solution:
 

@@ -5,7 +5,7 @@ When you are done, your code should behave like the tag `lecture-15-end`.
 
 ## 1. `securedesk/config.py`: the partner key comes from the environment
 
-Replace the line that starts with `partner_api_key` (the hard-coded value).
+Replace two lines: the line `# TODO lecture 15: the partner key comes from the environment` and the line under it, which starts with `partner_api_key` (the hard-coded value).
 
 ```python
     # --- lecture 15: the partner key comes from the environment ---
@@ -88,3 +88,6 @@ ruff check .
 pytest
 python -m attacks.scoreboard
 ```
+
+Before lecture 34, `ruff check .` reports unused imports (F401). Later lectures use them:
+do not remove them. Any other message is yours to fix.

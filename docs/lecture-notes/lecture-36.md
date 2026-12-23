@@ -14,7 +14,17 @@ Replace the line `TODO lecture 36: a tool that is switched off leaves a trace at
     # --- end lecture 36 ---
 ```
 
-## 2. `securedesk/config.py`: tools switched off during an incident
+## 2. `securedesk/approvals.py`: an approval cannot run a tool that is switched off
+
+Replace the line `TODO lecture 36: an approval cannot run a tool that is switched off`. Keep the indentation shown here.
+
+```python
+            # --- lecture 36: an approval cannot run a tool that is switched off ---
+            tools.authorize(requester, tool.name)
+            # --- end lecture 36 ---
+```
+
+## 3. `securedesk/config.py`: tools switched off during an incident
 
 Replace the line `TODO lecture 36: tools switched off during an incident`. Keep the indentation shown here.
 
@@ -26,7 +36,7 @@ Replace the line `TODO lecture 36: tools switched off during an incident`. Keep 
     # --- end lecture 36 ---
 ```
 
-## 3. `securedesk/tools.py`: a misspelled name must not leave a tool on
+## 4. `securedesk/tools.py`: a misspelled name must not leave a tool on
 
 Replace the line `TODO lecture 36: a misspelled name must not leave a tool on`. Keep the indentation shown here.
 
@@ -38,7 +48,7 @@ if _unknown:
 # --- end lecture 36 ---
 ```
 
-## 4. `securedesk/tools.py`: a tool that is switched off is not offered
+## 5. `securedesk/tools.py`: a tool that is switched off is not offered
 
 Replace the line `TODO lecture 36: a tool that is switched off is not offered`. Keep the indentation shown here.
 
@@ -48,7 +58,7 @@ Replace the line `TODO lecture 36: a tool that is switched off is not offered`. 
     # --- end lecture 36 ---
 ```
 
-## 5. `securedesk/tools.py`: the kill switch wins over every role and every lab switch
+## 6. `securedesk/tools.py`: the kill switch wins over every role and every lab switch
 
 Replace the line `TODO lecture 36: the kill switch wins over every role and every lab switch`. Keep the indentation shown here.
 
@@ -59,7 +69,7 @@ Replace the line `TODO lecture 36: the kill switch wins over every role and ever
     # --- end lecture 36 ---
 ```
 
-## 6. `tests/test_incident.py`: tests for containment
+## 7. `tests/test_incident.py`: tests for containment
 
 Replace the line `TODO lecture 36: tests for containment`. Keep the indentation shown here.
 

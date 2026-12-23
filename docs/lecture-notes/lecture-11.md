@@ -57,6 +57,16 @@ Replace the line `TODO lecture 11: use the structured prompt`. Keep the indentat
     # --- end lecture 11 ---
 ```
 
+## 4. `securedesk/progress.py`: register the control
+
+Add these lines inside `BUILT = frozenset({ ... })`. Until you do, the tests and the scoreboard
+treat the control as not built.
+
+```python
+    "PROMPT_CONCAT",
+    "INDIRECT_INJECTION",
+```
+
 ## Check
 
 ```
@@ -64,3 +74,6 @@ ruff check .
 pytest
 python -m attacks.scoreboard
 ```
+
+Before lecture 34, `ruff check .` reports unused imports (F401). Later lectures use them:
+do not remove them. Any other message is yours to fix.

@@ -97,9 +97,7 @@ def decide(approver: User, approval_id: int, approve: bool) -> dict:
     if approve:
         requester = get_user(row["requested_by"])
         try:
-            # --- lecture 36: an approval cannot run a tool that is switched off ---
-            tools.authorize(requester, tool.name)
-            # --- end lecture 36 ---
+            # TODO lecture 36: an approval cannot run a tool that is switched off
             result = tool.run(requester, json.loads(row["args"]), {})
             status = "approved"
         except tools.ToolDenied as err:
@@ -245,6 +243,15 @@ def test_every_decision_is_in_the_audit_trail(lab):
 # --- end lecture 26 ---
 ```
 
+## 5. `securedesk/progress.py`: register the control
+
+Add this line inside `BUILT = frozenset({ ... })`. Until you do, the tests and the scoreboard
+treat the control as not built.
+
+```python
+    "NO_APPROVAL",
+```
+
 ## Check
 
 ```
@@ -252,3 +259,6 @@ ruff check .
 pytest
 python -m attacks.scoreboard
 ```
+
+Before lecture 34, `ruff check .` reports unused imports (F401). Later lectures use them:
+do not remove them. Any other message is yours to fix.

@@ -17,7 +17,8 @@ suite passes, the scoreboard stays at 12 of 17.
 
 ## The code
 
-Lines with `+` are added, lines with `-` are removed.
+Lines with `+` are added, lines with `-` are removed. The diff applies with `git apply` on the
+code of lecture 26. On later code, one context line differs: type the changes, or use `patch -p1`.
 
 ```diff
 diff --git a/securedesk/approvals.py b/securedesk/approvals.py

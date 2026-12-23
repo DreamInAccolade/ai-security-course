@@ -76,7 +76,7 @@ scoreboard, or on the page when `SECUREDESK_LAB=1`.
 | NO_LIMITS | No rate limit, size limit or step limit | LLM06, ASI08 |
 
 OWASP IDs refer to the OWASP Top 10 for LLM Applications 2026 and the OWASP Top 10
-for Agentic Applications 2026.
+for Agentic Applications for 2026.
 
 ## Where things are
 

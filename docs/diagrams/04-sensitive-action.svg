@@ -38,7 +38,7 @@
 <text x="50" y="250" font-size="24" fill="#16202b" text-anchor="start" font-weight="700">Lecture 25</text>
 <text x="815" y="250" font-size="24" fill="#16202b" text-anchor="start" font-weight="700">Lecture 26</text>
 <rect x="50" y="660" width="1500" height="80" rx="14" fill="#e6f4ea" stroke="#2e7d4f" stroke-width="3"/>
-<text x="800.0" y="709" font-size="25" font-weight="400" text-anchor="middle" fill="#16202b">Every step writes to the audit trail. The kill switch of lecture 36 can stop a tool at any step, at once.</text>
+<text x="800.0" y="708" font-size="22" font-weight="400" text-anchor="middle" fill="#16202b">Requests, tool refusals and decisions are in the audit trail. The kill switch of lecture 36 stops a tool at every step, after a restart.</text>
 <rect x="50" y="770" width="1500" height="80" rx="14" fill="#fde3e1" stroke="#c0392b" stroke-width="3"/>
 <text x="800.0" y="819" font-size="27" font-weight="700" text-anchor="middle" fill="#16202b">The model only asks. Code decides what is allowed. A person decides what is wise.</text>
 </svg>

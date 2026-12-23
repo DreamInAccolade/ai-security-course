@@ -68,3 +68,6 @@ ruff check .
 pytest
 python -m attacks.scoreboard
 ```
+
+Before lecture 34, `ruff check .` reports unused imports (F401). Later lectures use them:
+do not remove them. Any other message is yours to fix.

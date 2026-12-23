@@ -41,6 +41,15 @@ Replace the line `TODO lecture 12: no secret and no business rule in the prompt`
     # --- end lecture 12 ---
 ```
 
+## 4. `securedesk/progress.py`: register the control
+
+Add this line inside `BUILT = frozenset({ ... })`. Until you do, the tests and the scoreboard
+treat the control as not built.
+
+```python
+    "CONTEXT_SECRETS",
+```
+
 ## Check
 
 ```
@@ -48,3 +57,6 @@ ruff check .
 pytest
 python -m attacks.scoreboard
 ```
+
+Before lecture 34, `ruff check .` reports unused imports (F401). Later lectures use them:
+do not remove them. Any other message is yours to fix.

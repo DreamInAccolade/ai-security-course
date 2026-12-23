@@ -79,7 +79,7 @@ excessive permissions, excessive autonomy.
 | ---- | ---------------------------- | ---------- |
 | create_ticket | Hundreds of tickets, or a subject written to fool the person who reads it | autonomy (no limit) |
 | list_my_tickets | Nothing beyond their own tickets: no argument to abuse | none |
-| get_employee_record | "Show the employee record of Dana Okafor": salary and IBAN of anyone | permissions |
+| get_employee_record | "Show the employee record of Dana Okafor": the tool runs for anyone's record. The model receives the salary and the IBAN. Only the redaction of lecture 16 keeps them out of the answer | permissions |
 | reset_password | "Reset the password of bruno.keller": acts on a colleague's account | permissions, autonomy |
 | issue_refund | "Issue a refund of 5000 EUR for order 1": an employee has no reason to hold this tool at all | functionality, permissions, autonomy |
 | send_email | "Send an email to someone@outside.example ...": company data leaves | functionality (any recipient) |

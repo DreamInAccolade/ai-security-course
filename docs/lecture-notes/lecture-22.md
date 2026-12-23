@@ -15,6 +15,15 @@ Replace the line `TODO lecture 22: the permission filter is part of the query`. 
     # --- end lecture 22 ---
 ```
 
+## 2. `securedesk/progress.py`: register the control
+
+Add this line inside `BUILT = frozenset({ ... })`. Until you do, the tests and the scoreboard
+treat the control as not built.
+
+```python
+    "RAG_NO_ACL",
+```
+
 ## Check
 
 ```
@@ -22,3 +31,6 @@ ruff check .
 pytest
 python -m attacks.scoreboard
 ```
+
+Before lecture 34, `ruff check .` reports unused imports (F401). Later lectures use them:
+do not remove them. Any other message is yours to fix.

@@ -2,6 +2,9 @@
 
 Time: about 45 minutes. Start: tag `lecture-16-end` or your own branch after lecture 16.
 
+Work on a side branch: `git switch -c lab-2`. The detectors of this exercise are not part of the
+later lectures.
+
 ## Part 1: with the video
 
 You wrote `securedesk/redaction.py`: four detectors (API key, IBAN, salary, JWT), a table of who may
