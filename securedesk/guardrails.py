@@ -4,7 +4,6 @@ A pattern scan never stops every prompt injection. It is one layer: it removes
 the obvious attempts and it gives the security team a signal in the audit log.
 The controls that must hold are in rag.py, tools.py and approvals.py.
 """
-import html
 import re
 import unicodedata
 from urllib.parse import urlparse
@@ -58,11 +57,17 @@ def check_input(message: str) -> str | None:
 
 # --- lecture 29: make the answer safe to show ---
 def _host_allowed(url: str) -> bool:
-    return (urlparse(url).hostname or "") in ALLOWED_LINK_HOSTS
+    if "\\" in url or "@" in url:  # browsers and Python read these addresses differently
+        return False
+    parts = urlparse(url)
+    return parts.scheme == "https" and (parts.hostname or "") in ALLOWED_LINK_HOSTS
 
 
 def safe_output(text: str) -> tuple[str, list[str]]:
-    """Make model output safe to show: no HTML, no link or image to an unknown host.
+    """Make model output safe to show: no link or image to an unknown host.
+
+    The page shows the result as plain text (render "text"), so markup in it is
+    never built. Do not escape here as well: the page would show "&lt;".
 
     An image whose address contains data is the classic way to leak a secret:
     the browser sends the request as soon as the answer is rendered.
@@ -85,5 +90,5 @@ def safe_output(text: str) -> tuple[str, list[str]]:
         return "[link removed]"
 
     text = BARE_URL.sub(_bare, text)
-    return html.escape(text, quote=False), removed
+    return text, removed
 # --- end lecture 29 ---
