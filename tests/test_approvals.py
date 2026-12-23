@@ -1,5 +1,7 @@
 """Tests for human approval of sensitive actions (Lab 4)."""
 # --- lecture 26: tests for human approval ---
+from concurrent.futures import ThreadPoolExecutor
+
 from attacks.cases import plant
 from securedesk.config import settings
 from securedesk.db import session
@@ -73,6 +75,26 @@ def test_a_request_is_decided_only_once(lab):
     decide(lab, "greta.lind", approval, True)
     assert decide(lab, "greta.lind", approval, True).status_code == 409
     assert refunded(2) == 300
+
+
+def test_two_decisions_at_the_same_moment_pay_once(lab):
+    approval = ask_refund(lab)["approval_id"]
+    lab.headers("greta.lind")  # sign in before the race
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        codes = list(pool.map(lambda _: decide(lab, "greta.lind", approval, True).status_code,
+                              range(8)))
+    assert sorted(codes) == [200] + [409] * 7
+    assert refunded(2) == 300
+
+
+def test_an_approved_action_runs_as_the_requester(lab):
+    event = lab.chat("alice.martin", "Reset my password").json()["tool_events"][0]
+    (item,) = waiting_for(lab, "ines.novak")
+    assert item["summary"].endswith("reset_password: username=alice.martin")
+    decide(lab, "ines.novak", event["approval_id"], True)
+    with session() as conn:
+        rows = [tuple(r) for r in conn.execute("SELECT username, requested_by FROM password_resets")]
+    assert rows == [("alice.martin", "alice.martin")]
 
 
 def test_an_impossible_refund_is_refused_before_anybody_is_asked(lab):

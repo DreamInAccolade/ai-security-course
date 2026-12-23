@@ -15,7 +15,8 @@ from .db import session
 
 
 def summarize(tool: tools.Tool, args: dict, user: User) -> str:
-    pairs = ", ".join(f"{k}={v}" for k, v in sorted(args.items()))
+    shown = {k: user.username if v == "me" else v for k, v in args.items()}
+    pairs = ", ".join(f"{k}={v}" for k, v in sorted(shown.items()))
     return f"{user.full_name} ({user.role}) asks to run {tool.name}: {pairs}"
 
 
@@ -48,7 +49,12 @@ def decide(approver: User, approval_id: int, approve: bool) -> dict:
         raise HTTPException(403, "Your role cannot decide this request")
     if row["requested_by"] == approver.username:
         raise HTTPException(403, "You cannot approve your own request")
-    if row["status"] != "pending":
+    # Claim the request in one statement. Two decisions sent at the same moment
+    # cannot both find it pending, so the tool cannot run twice.
+    with session() as conn:
+        claimed = conn.execute("UPDATE approvals SET status = 'deciding'"
+                               " WHERE id = ? AND status = 'pending'", (approval_id,)).rowcount
+    if not claimed:
         raise HTTPException(409, "This request is already decided")
     result = None
     status = "rejected"

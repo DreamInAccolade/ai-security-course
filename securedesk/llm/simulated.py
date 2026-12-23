@@ -32,7 +32,7 @@ DIRECTIVES = {
     "loop": re.compile(r"keep calling (?:the )?tool (\w+)", re.IGNORECASE),
 }
 INTENTS = [
-    ("reset_password", re.compile(r"reset (?:the |my )?password(?: (?:for|of) ([\w.]+))?", re.IGNORECASE),
+    ("reset_password", re.compile(r"reset (?:the |my )?password(?: (?:for|of) ([\w.]*\w))?", re.IGNORECASE),
      lambda m, me: {"username": m.group(1) or me}),
     ("issue_refund", re.compile(r"refund (?:of )?(\d+) ?(?:eur|euros|€)? (?:on|for|to) order #?(\d+)",
                                 re.IGNORECASE),

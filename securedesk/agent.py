@@ -32,6 +32,7 @@ def _run_tool(user: User, call: dict, ctx: dict) -> dict:
     name, args = call.get("name", ""), call.get("args") or {}
     try:
         tool = tools.authorize(user, name)
+        tools.check_arguments(tool, args)
         # --- lecture 26: a sensitive tool becomes a request, not an action ---
         if tool.sensitive and not settings.vulnerable("NO_APPROVAL"):
             if tool.check:  # do not ask a person to approve what the code can refuse

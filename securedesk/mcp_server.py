@@ -14,10 +14,13 @@ Run:  python -m securedesk.mcp_server
 import os
 
 import jwt
+from dotenv import load_dotenv
 from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.server.auth.provider import AccessToken
 from mcp.server.auth.settings import AuthSettings
 from mcp.server.mcpserver import MCPServer
+
+load_dotenv()  # the same .env file as the app, so both sign with the same secret
 
 from . import agent, audit
 from .auth import MCP_SCOPE, User, get_user

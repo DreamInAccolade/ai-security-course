@@ -40,7 +40,7 @@ def main() -> None:
     args = parser.parse_args()
     rows = [r for r in recent(1000) if args.event in (None, r["event"])][:args.last]
     for r in reversed(rows):
-        print(f"{r['id']:>4}  {r['severity']:<8} {r['actor']:<14} {r['event']:<20} {r['detail'][:110]}")
+        print(f"{r['id']:>4}  {r['severity']:<8} {r['actor']:<14} {r['event']:<20} {r['detail'][:160]}")
     if not rows:
         print("No matching event.")
 

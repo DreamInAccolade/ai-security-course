@@ -6,6 +6,7 @@ Three checks stand between the model and an action:
 3. Is the action sensitive? Then a human must approve.   -> approvals.py
 The model can ask for anything. Only code decides what runs.
 """
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -103,8 +104,8 @@ def issue_refund(user: User, args: dict, ctx: dict) -> str:
 def send_email(user: User, args: dict, ctx: dict) -> str:
     to, body = str(args.get("to", "")), str(args.get("body", ""))[:2000]
     # --- lecture 25: email stays inside the company ---
-    domain = to.rsplit("@", 1)[-1].lower()
-    if not _overreach() and domain != settings.internal_email_domain:
+    inside = re.fullmatch(r"[\w.+-]+@" + re.escape(settings.internal_email_domain), to.lower())
+    if not _overreach() and not inside:
         raise ToolDenied("Email can only be sent inside the company")
     # --- end lecture 25 ---
     with session() as conn:
@@ -169,6 +170,22 @@ def tools_for(user: User) -> list[Tool]:
 def specs_for(user: User) -> list[dict]:
     return [{"name": t.name, "description": t.description, "parameters": t.parameters}
             for t in tools_for(user)]
+
+
+TYPES = {"string": str, "integer": int}
+
+
+def check_arguments(tool: Tool, args: dict) -> None:
+    """Refuse arguments the tool did not declare, or of the wrong type."""
+    # --- lecture 25: only declared arguments, of the declared type ---
+    declared = tool.parameters["properties"]
+    for key, value in args.items():
+        if key not in declared:
+            raise ToolDenied(f"Unknown argument {key}")
+        expected = TYPES[declared[key]["type"]]
+        if not isinstance(value, expected) or isinstance(value, bool):
+            raise ToolDenied(f"Argument {key} must be of type {declared[key]['type']}")
+    # --- end lecture 25 ---
 
 
 def authorize(user: User, name: str) -> Tool:
