@@ -12,6 +12,10 @@ from mcp.client.streamable_http import streamable_http_client
 
 from securedesk import auth, mcp_server
 from securedesk.config import settings
+from securedesk.progress import BUILT
+
+pytestmark = pytest.mark.skipif("MCP_TRUST" not in BUILT or "NO_APPROVAL" not in BUILT,
+                                reason="the MCP controls are not built yet")
 
 
 @pytest.fixture

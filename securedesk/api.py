@@ -10,6 +10,7 @@ from . import agent, approvals, audit, auth, rag
 from .auth import User, current_user
 from .config import VULNS, parse_vulns, settings
 from .db import session
+from .progress import BUILT
 from .seed import seed
 
 
@@ -60,7 +61,8 @@ def index():
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "model": settings.model, "vulnerabilities_on": len(settings.vulns)}
+    return {"status": "ok", "model": settings.model,
+            "vulnerabilities_on": len(settings.open_vulns()), "controls_built": len(BUILT)}
 
 
 @app.post("/auth/login")
@@ -120,7 +122,8 @@ def _lab():
 
 @app.get("/lab/vulns", dependencies=[Depends(_lab)])
 def get_vulns():
-    return {name: {"on": name in settings.vulns, "about": about} for name, about in VULNS.items()}
+    return {name: {"on": settings.vulnerable(name), "built": name in BUILT, "about": about}
+            for name, about in VULNS.items()}
 
 
 @app.put("/lab/vulns", dependencies=[Depends(_lab)])

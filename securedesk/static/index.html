@@ -127,7 +127,8 @@ async function loadSwitches() {
     const label = document.createElement("label"); label.className = "switch";
     const box = document.createElement("input"); box.type = "checkbox"; box.checked = info.on;
     box.onchange = () => { vulns[name].on = box.checked; saveSwitches(); };
-    const text = document.createElement("span"); text.textContent = name;
+    box.disabled = !info.built;
+    const text = document.createElement("span"); text.textContent = name + (info.built ? "" : " (not built yet)");
     const small = document.createElement("small"); small.textContent = info.about; text.append(small);
     label.append(box, text); $("switches").append(label);
   }
@@ -135,7 +136,7 @@ async function loadSwitches() {
   $("state").className = "pill" + (on ? "" : " ok");
 }
 async function saveSwitches(value) {
-  const list = value ?? (Object.keys(vulns).filter(n => vulns[n].on).join(",") || "none");
+  const list = value ?? (Object.keys(vulns).filter(n => vulns[n].on && vulns[n].built).join(",") || "none");
   await api("/lab/vulns", {method: "PUT", body: JSON.stringify({vulns: list})}); loadSwitches();
 }
 $("allon").onclick = () => saveSwitches("all");

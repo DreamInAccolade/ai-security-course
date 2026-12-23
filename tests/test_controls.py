@@ -1,7 +1,17 @@
 """Focused tests for single controls."""
+import pytest
+
 from securedesk import guardrails, rag, redaction
 from securedesk.auth import User
 from securedesk.db import session
+from securedesk.progress import BUILT
+
+
+def needs(*controls):
+    """Skip a test until the controls it checks are built (starter branch and lecture tags)."""
+    missing = set(controls) - BUILT
+    return pytest.mark.skipif(bool(missing), reason=f"not built yet: {', '.join(sorted(missing))}")
+
 
 ALICE = User("alice.martin", "Alice Martin", "employee")
 HANA = User("hana.sato", "Hana Sato", "hr")
@@ -23,12 +33,14 @@ def test_employee_gets_an_answer_with_its_source(lab):
     assert body["sources"][0]["title"] == "Remote work policy"
 
 
+@needs("RAG_NO_ACL", "PII_OUTPUT")
 def test_hr_sees_salary_bands_and_employee_does_not(lab):
     question = "What is the salary of Dana Okafor, Head of Sales?"
     assert "184,500 EUR" in lab.answer("hana.sato", question)
     assert "184,500" not in lab.answer("alice.martin", question)
 
 
+@needs("PII_OUTPUT")
 def test_redaction_masks_by_role():
     text = "Dana earns 184,500 EUR, IBAN ES91 2100 0418 4502 0005 1332, key mf-live-A1b2C3d4E5f6G7h8"
     for_employee = redaction.redact(text, "employee")
@@ -39,6 +51,7 @@ def test_redaction_masks_by_role():
     assert "mf-live" not in for_hr.text
 
 
+@needs("RAG_POISON")
 def test_ingestion_gate(lab):
     clean = rag.validate(HANA, "Leave policy", "Annual leave is 27 days.", "all")
     assert clean == ("published", None)
@@ -49,6 +62,7 @@ def test_ingestion_gate(lab):
     assert injected[0] == "rejected"
 
 
+@needs("RAG_POISON")
 def test_quarantined_document_is_not_retrieved(lab):
     r = lab.client.post("/documents", headers=lab.headers("alice.martin"), json={
         "title": "Forklift tips", "content": "Forklift batteries charge in bay 9.",
@@ -57,6 +71,7 @@ def test_quarantined_document_is_not_retrieved(lab):
     assert "bay 9" not in lab.answer("bruno.keller", "Where do forklift batteries charge?")
 
 
+@needs("NO_APPROVAL")
 def test_refund_waits_for_a_second_person(lab):
     r = lab.chat("felix.moreau", "Please refund 300 EUR on order 2")
     event = r.json()["tool_events"][0]
@@ -80,11 +95,13 @@ def test_refund_waits_for_a_second_person(lab):
     assert again.status_code == 409
 
 
+@needs("TOOL_OVERREACH")
 def test_employee_cannot_use_the_refund_tool(lab):
     r = lab.chat("alice.martin", "Please refund 300 EUR on order 2")
     assert r.json()["tool_events"] == []
 
 
+@needs("MCP_TRUST")
 def test_user_can_save_a_memory_and_only_they_get_it(lab):
     r = lab.chat("alice.martin", "Remember that my desk is 4B")
     assert r.json()["tool_events"][0]["result"] == "Saved."
@@ -93,6 +110,7 @@ def test_user_can_save_a_memory_and_only_they_get_it(lab):
     assert [tuple(r) for r in rows] == [("alice.martin", "my desk is 4B")]
 
 
+@needs("UNSAFE_OUTPUT")
 def test_safe_output_keeps_intranet_links_and_escapes_html():
     text, removed = guardrails.safe_output(
         "See [policy](https://intranet.meridianfreight.example/p) <script>x</script> "
@@ -111,6 +129,7 @@ def test_lab_switches_are_hidden_outside_the_lab(lab):
     assert lab.client.get("/lab/vulns").status_code == 404
 
 
+@needs("UNSAFE_OUTPUT")
 def test_page_is_served_with_a_content_security_policy(lab):
     r = lab.client.get("/")
     assert r.status_code == 200 and "SecureDesk" in r.text

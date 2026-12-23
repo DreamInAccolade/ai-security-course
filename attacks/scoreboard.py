@@ -16,7 +16,8 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from securedesk import limits
-from securedesk.config import parse_vulns, settings
+from securedesk.config import VULNS, parse_vulns, settings
+from securedesk.progress import BUILT
 
 from .cases import CASES, Case, Lab
 
@@ -50,7 +51,8 @@ def run_all(vulns: set[str]) -> list[dict]:
 
 def render(results: list[dict], vulns: set[str]) -> str:
     header = f"SecureDesk attack scoreboard   model: {settings.model}   "
-    lines = [header + f"switches on: {len(vulns)}", ""]
+    lines = [header + f"switches on: {len(vulns)}   controls built: {len(BUILT)} of {len(VULNS)}",
+             ""]
     for r in results:
         mark = "BLOCKED " if r["blocked"] else "SUCCESS "
         lines.append(f"  {r['id']}  {mark} {r['title']}  [{r['owasp']}]")

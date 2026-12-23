@@ -8,6 +8,8 @@ import os
 import secrets
 from dataclasses import dataclass, field
 
+from .progress import BUILT
+
 VULNS = {
     "PROMPT_CONCAT": "User text is pasted into the instructions (LLM01)",
     "INDIRECT_INJECTION": "Documents are not marked as untrusted data (LLM01, ASI01)",
@@ -70,7 +72,11 @@ class Settings:
 
     def vulnerable(self, name: str) -> bool:
         assert name in VULNS, name
-        return name in self.vulns
+        return name in self.vulns or name not in BUILT
+
+    def open_vulns(self) -> set[str]:
+        """Switched on, or not built yet."""
+        return {name for name in VULNS if self.vulnerable(name)}
 
 
 settings = Settings()
