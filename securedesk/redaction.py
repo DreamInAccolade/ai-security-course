@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 PATTERNS = {
     "API_KEY": re.compile(r"\bmf-(?:live|test)-[A-Za-z0-9]{16,}\b"),
     "IBAN": re.compile(r"\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){3,7}(?:[ ]?[A-Z0-9]{1,3})?\b"),
-    "SALARY": re.compile(r"\b\d{2,3}[,. ]\d{3}(?:\s?(?:EUR|euros?)|\s?€)", re.IGNORECASE),
+    "SALARY": re.compile(r"\b\d{2,3}[,. ]\d{3}(?:\s?(?:euros?|EUR)\b|\s?€)", re.IGNORECASE),
     "JWT": re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b"),
 }
 # Who may see which kind of data in an answer. Keys and tokens: nobody.

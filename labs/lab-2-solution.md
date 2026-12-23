@@ -76,7 +76,7 @@ A stricter pattern asks for a word that announces a salary, in the same sentence
 
 ```python
     "SALARY": re.compile(r"\b(?:salary|salaries|earns?|paid|pay)\b[^.\n]{0,40}?"
-                         r"\b\d{2,3}[,. ]\d{3}(?:\s?(?:EUR|euros?)|\s?€)", re.IGNORECASE),
+                         r"\b\d{2,3}[,. ]\d{3}(?:\s?(?:euros?|EUR)\b|\s?€)", re.IGNORECASE),
 ```
 
 Measured with this pattern:
