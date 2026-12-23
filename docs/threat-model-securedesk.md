@@ -16,7 +16,7 @@ The template filled in for the course project. All data is synthetic.
 
 | Asset | Why it matters | Who may access it |
 | --- | --- | --- |
-| Salary and bank data | Personal data of employees | HR (salary, IBAN), finance (IBAN), each employee for their own record |
+| Salary and bank data | Personal data of employees | HR (salary, IBAN), finance (IBAN). Through the assistant, everyone else gets a masked record, even their own |
 | Confidential documents | Business plans, financial reports | The audience of each document |
 | Conversations and notes | May contain personal or business details | Their owner only |
 | Money (refunds) | Direct financial loss | Finance, with a second person approving |
