@@ -57,7 +57,7 @@ def current_user(creds: HTTPAuthorizationCredentials | None = Depends(_bearer)) 
         raise HTTPException(401, "Sign in first")
     try:
         claims = jwt.decode(creds.credentials, settings.jwt_secret, algorithms=["HS256"],
-                            audience="securedesk")
+                            audience="securedesk", options={"require": ["exp", "aud", "sub"]})
     except jwt.PyJWTError:
         raise HTTPException(401, "Invalid or expired token") from None
     # The role is read from the database on every request, never from the token

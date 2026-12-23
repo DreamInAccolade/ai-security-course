@@ -116,7 +116,9 @@ def decide(approval_id: int, body: DecisionIn, user: User = Depends(current_user
 def audit_log(user: User = Depends(current_user)):
     if user.role != "it_admin":
         raise HTTPException(403, "IT administrators only")
-    return audit.recent()
+    events = audit.recent()
+    audit.log(user.username, "audit_read", {"events": len(events)})  # reading the log is logged too
+    return events
 
 
 def _lab():

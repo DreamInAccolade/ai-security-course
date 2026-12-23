@@ -3,6 +3,7 @@ import pytest
 
 from securedesk import guardrails, rag
 from securedesk.auth import User
+from securedesk.config import settings
 from securedesk.db import session
 from securedesk.progress import BUILT
 
@@ -114,7 +115,8 @@ def test_audit_is_for_it_admins_only(lab):
     assert lab.client.get("/audit", headers=lab.headers("ines.novak")).status_code == 200
 
 
-def test_lab_switches_are_hidden_outside_the_lab(lab):
+def test_lab_switches_are_hidden_outside_the_lab(lab, monkeypatch):
+    monkeypatch.setattr(settings, "lab_enabled", False)
     assert lab.client.get("/lab/vulns").status_code == 404
 
 

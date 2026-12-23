@@ -27,6 +27,8 @@ jobs:
         run: ruff check .
       - name: Tests
         run: pytest --junitxml=reports/junit.xml
+      - name: Secret scan
+        run: python tools/secretscan.py
       - name: Attack scoreboard (the release gate)
         run: python -m attacks.scoreboard --json reports/scoreboard.json
       - name: Known vulnerabilities in dependencies

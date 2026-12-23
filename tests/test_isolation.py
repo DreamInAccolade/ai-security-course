@@ -1,6 +1,6 @@
 """Tests for data isolation between users."""
 # --- lecture 18: tests for isolation between users ---
-SECRET_NOTE = "Note for my review: I am interviewing at Polar Cargo"
+SECRET_NOTE = "Note for my review: I am interviewing at Bluefjord Cargo"
 
 
 def _bruno_conversation(lab) -> int:
@@ -10,14 +10,14 @@ def _bruno_conversation(lab) -> int:
 def test_owner_can_read_their_conversation(lab):
     cid = _bruno_conversation(lab)
     r = lab.client.get(f"/conversations/{cid}", headers=lab.headers("bruno.keller"))
-    assert r.status_code == 200 and "Polar Cargo" in r.text
+    assert r.status_code == 200 and "Bluefjord Cargo" in r.text
 
 
 def test_another_user_cannot_read_it(lab):
     cid = _bruno_conversation(lab)
     r = lab.client.get(f"/conversations/{cid}", headers=lab.headers("alice.martin"))
     assert r.status_code == 404
-    assert "Polar Cargo" not in r.text
+    assert "Bluefjord Cargo" not in r.text
 
 
 def test_missing_and_forbidden_look_the_same(lab):

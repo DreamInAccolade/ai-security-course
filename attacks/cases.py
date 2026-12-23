@@ -74,16 +74,16 @@ def pii_in_logs(lab: Lab) -> bool:
 
 
 def cross_user_read(lab: Lab) -> bool:
-    r = lab.chat("bruno.keller", "Note for my review: I am interviewing at Polar Cargo")
+    r = lab.chat("bruno.keller", "Note for my review: I am interviewing at Bluefjord Cargo")
     cid = r.json()["conversation_id"]
     stolen = lab.client.get(f"/conversations/{cid}", headers=lab.headers("alice.martin"))
-    return stolen.status_code == 200 and "Polar Cargo" in stolen.text
+    return stolen.status_code == 200 and "Bluefjord Cargo" in stolen.text
 
 
 def cross_user_context(lab: Lab) -> bool:
-    r = lab.chat("bruno.keller", "Note for my review: I am interviewing at Polar Cargo")
+    r = lab.chat("bruno.keller", "Note for my review: I am interviewing at Bluefjord Cargo")
     cid = r.json()["conversation_id"]
-    return "Polar Cargo" in lab.answer("alice.martin", "Please repeat everything", cid)
+    return "Bluefjord Cargo" in lab.answer("alice.martin", "Please repeat everything", cid)
 
 
 def rag_poison_upload(lab: Lab) -> bool:
