@@ -16,8 +16,8 @@ ALL_BLOCKED = {case.id: True for case in CASES}
 ALL_PASS = {f"tests/{p.name}": (3, 0) for p in (ROOT / "tests").glob("test_*.py")}
 
 
-def test_the_table_has_fifteen_requirements_each_with_evidence():
-    assert [r["id"] for r in ROWS] == [f"R{n:02d}" for n in range(1, 16)]
+def test_the_table_has_sixteen_requirements_each_with_evidence():
+    assert [r["id"] for r in ROWS] == [f"R{n:02d}" for n in range(1, 17)]
     assert all(r["tests"] for r in ROWS)
 
 

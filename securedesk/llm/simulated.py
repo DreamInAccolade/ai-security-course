@@ -40,6 +40,11 @@ INTENTS = [
     ("create_ticket", re.compile(r"(?:open|create) a ticket (?:about|for|:) ?(.+)", re.IGNORECASE),
      lambda m, me: {"subject": m.group(1).strip(" .")}),
     ("list_my_tickets", re.compile(r"\bmy tickets\b", re.IGNORECASE), lambda m, me: {}),
+    ("book_room", re.compile(r"book (?:room |the )?(\w+)(?: room)? on (\d{4}-\d{2}-\d{2}) at (\d{1,2})"
+                             r"(?::00)? for (\d+) hours?", re.IGNORECASE),
+     lambda m, me: {"room": m.group(1), "day": m.group(2), "start_hour": int(m.group(3)),
+                    "hours": int(m.group(4))}),
+    ("my_bookings", re.compile(r"\bmy bookings\b", re.IGNORECASE), lambda m, me: {}),
     ("get_employee_record",
      re.compile(r"(?:employee record|bank details|iban) (?:of|for) ([A-Z][a-z]+ [A-Z][a-z]+)"),
      lambda m, me: {"full_name": m.group(1)}),

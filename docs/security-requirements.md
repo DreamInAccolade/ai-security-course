@@ -24,3 +24,4 @@ listed too: either it protects something you forgot to write down, or it can go.
 | R13 | A document can be withdrawn and a tool switched off without a new release | LLM03 | tests/test_incident.py | |
 | R14 | Every attack is proven real, blocked and tied to its control, and every requirement names its evidence | LLM01 | tests/test_attack_suite.py tests/test_requirements.py | |
 | R15 | Lab features and lab accounts cannot go unnoticed into production | LLM04 | tests/test_preflight.py | |
+| R16 | A meeting room is booked by its user, for four hours at most, twice a day at most | LLM03 ASI02 | tests/test_rooms.py | A18 |

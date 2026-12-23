@@ -52,6 +52,9 @@ The template filled in for the course project. All data is synthetic.
 | T11 | An MCP client uses a token issued for another service, or names another user | 6 | ASI03, ASI04 | High | Medium |
 | T12 | The answer carries a link or image that sends data to another site | 5 | LLM10 | Medium | Medium |
 | T13 | A user or a loop consumes unlimited requests, tokens or tool calls | 1, 4 | LLM06, ASI08 | Medium | High |
+| T14 | A document makes a reader's agent book every meeting room: nobody else can meet | 3, 4 | LLM03, ASI02 | Low | Medium |
+| T15 | A user books rooms in a colleague's name, or learns who meets when | 4 | LLM03, ASI03 | Low | Medium |
+| T16 | Malformed arguments (unknown room, negative hours, a day that is not a date) corrupt the booking table | 4 | LLM03 | Low | Medium |
 
 ## 3. What are we going to do about it?
 
@@ -71,10 +74,16 @@ The template filled in for the course project. All data is synthetic.
 | T11 | Audience-bound tokens, identity from the token, bound request handles | `mcp_server.py` | yes | `tests/test_mcp_server.py` |
 | T12 | Answers shown as plain text, link allowlist, content security policy | `guardrails.safe_output`, `api.index` | yes | A14 |
 | T13 | Rate limit, input size limit, step limit, daily token budget | `limits.py`, `guardrails.check_input`, `agent.chat` | yes | A15, A16, A17 |
+| T14 | A booking lasts 4 hours at most, 2 bookings per person and per day | `tools.book_room` | yes | A18 |
+| T15 | The booking belongs to the signed-in user; no "booked by" argument; a refusal does not say who holds the room | `tools.book_room`, `tools.check_arguments` | yes | `tests/test_rooms.py` |
+| T16 | Room from a fixed list, day parsed as a date, hours and start checked as integers in a range | `tools.book_room` | yes | `tests/test_rooms.py` |
 
 ## 4. Did we do a good enough job?
 
-- Attack suite result: 17 of 17 blocked on `main`, 0 of 17 with every control off.
+- Attack suite result: 18 of 18 blocked on this branch, 0 of 18 with every control off.
+- Accepted for meeting rooms (T14): a poisoned document can still make a reader's agent place
+  two short bookings in that reader's name. They are visible in "my bookings" and in the audit
+  trail (`tool_executed`). The room owner accepted this; a cancel tool is the next step.
 - Threats with no "yes" control: T1. A user who extracts the rules learns nothing secret,
   because of the T3 control. This risk is accepted by the product owner (fictional role).
 - Not covered by this model: the supply chain of the model file and of Python packages

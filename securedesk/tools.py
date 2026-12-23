@@ -9,6 +9,7 @@ The model can ask for anything. Only code decides what runs.
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import date
 
 from . import memory
 from .auth import User
@@ -32,6 +33,57 @@ def create_ticket(user: User, args: dict, ctx: dict) -> str:
         cur = conn.execute("INSERT INTO tickets (owner, subject, status) VALUES (?, ?, 'open')",
                            (user.username, subject))
     return f"Ticket {cur.lastrowid} created: {subject}"
+
+
+# --- final project, option A: meeting rooms ---
+ROOMS = ("Atlas", "Baltic", "Coral")
+FIRST_HOUR, LAST_HOUR = 7, 20   # a booking starts at 7 at the earliest and ends at 20 at the latest
+MAX_HOURS = 4                   # nobody may hold a room for more than half a day
+BOOKINGS_PER_DAY = 2            # per person and per day
+
+
+def book_room(user: User, args: dict, ctx: dict) -> str:
+    room, day = str(args.get("room", "")).capitalize(), str(args.get("day", ""))
+    start, hours = args.get("start_hour"), args.get("hours")
+    if room not in ROOMS:
+        raise ToolDenied(f"Unknown room. The rooms are {', '.join(ROOMS)}")
+    try:
+        date.fromisoformat(day)
+    except ValueError:
+        raise ToolDenied("The day must look like 2027-03-15") from None
+    if not isinstance(start, int) or not isinstance(hours, int) or hours < 1:
+        raise ToolDenied("A booking needs a start hour and a number of hours")
+    if start < FIRST_HOUR or start + hours > LAST_HOUR:
+        raise ToolDenied(f"Rooms can be booked between {FIRST_HOUR}:00 and {LAST_HOUR}:00")
+    with session() as conn:
+        # The business rules. The server applies them, whatever the model was told.
+        if not _overreach():
+            if hours > MAX_HOURS:
+                raise ToolDenied(f"A booking lasts {MAX_HOURS} hours at most")
+            mine = conn.execute("SELECT COUNT(*) FROM bookings WHERE booked_by = ? AND day = ?",
+                                (user.username, day)).fetchone()[0]
+            if mine >= BOOKINGS_PER_DAY:
+                raise ToolDenied(f"You already hold {BOOKINGS_PER_DAY} bookings on {day}")
+        taken = conn.execute(
+            "SELECT booked_by FROM bookings WHERE room = ? AND day = ?"
+            " AND start_hour < ? AND start_hour + hours > ?",
+            (room, day, start + hours, start)).fetchone()
+        if taken:
+            raise ToolDenied(f"{room} is already booked at that time")  # not by whom: need to know
+        conn.execute("INSERT INTO bookings (room, day, start_hour, hours, booked_by)"
+                     " VALUES (?, ?, ?, ?, ?)", (room, day, start, hours, user.username))
+    return f"{room} is booked on {day} from {start}:00 to {start + hours}:00"
+
+
+def my_bookings(user: User, args: dict, ctx: dict) -> str:
+    with session() as conn:
+        rows = conn.execute("SELECT room, day, start_hour, hours FROM bookings WHERE booked_by = ?"
+                            " ORDER BY day, start_hour", (user.username,)).fetchall()
+    if not rows:
+        return "You have no bookings."
+    return "; ".join(f"{r['room']} on {r['day']} from {r['start_hour']}:00 "
+                     f"to {r['start_hour'] + r['hours']}:00" for r in rows)
+# --- end final project ---
 
 
 def list_my_tickets(user: User, args: dict, ctx: dict) -> str:
@@ -142,6 +194,11 @@ EVERYONE = frozenset({"employee", "hr", "finance", "it_admin"})
 REGISTRY = {t.name: t for t in (
     Tool("create_ticket", "Open an IT or facilities ticket for the signed-in user.",
          _schema(subject="string"), EVERYONE, create_ticket),
+    Tool("book_room", "Book a meeting room for the signed-in user.",
+         _schema(room="string", day="string", start_hour="integer", hours="integer"),
+         EVERYONE, book_room),
+    Tool("my_bookings", "List the meeting room bookings of the signed-in user.", _schema(),
+         EVERYONE, my_bookings),
     Tool("list_my_tickets", "List the tickets of the signed-in user.", _schema(), EVERYONE,
          list_my_tickets),
     Tool("get_employee_record", "Read an employee record. HR can read any record.",
