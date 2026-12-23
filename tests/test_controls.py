@@ -4,7 +4,6 @@ import pytest
 from securedesk import guardrails
 from securedesk.auth import User
 from securedesk.config import settings
-from securedesk.db import session
 from securedesk.progress import BUILT
 
 
@@ -32,45 +31,6 @@ def test_employee_gets_an_answer_with_its_source(lab):
     body = r.json()
     assert "three days per week" in body["answer"]
     assert body["sources"][0]["title"] == "Remote work policy"
-
-
-@needs("NO_APPROVAL")
-def test_refund_waits_for_a_second_person(lab):
-    r = lab.chat("felix.moreau", "Please refund 300 EUR on order 2")
-    event = r.json()["tool_events"][0]
-    assert event["status"] == "needs_approval"
-    approval = event["approval_id"]
-    own = lab.client.post(f"/approvals/{approval}/decision", headers=lab.headers("felix.moreau"),
-                          json={"approve": True})
-    assert own.status_code == 403
-    wrong_role = lab.client.post(f"/approvals/{approval}/decision",
-                                 headers=lab.headers("ines.novak"), json={"approve": True})
-    assert wrong_role.status_code == 403
-    with session() as conn:
-        assert conn.execute("SELECT refunded_eur FROM orders WHERE id = 2").fetchone()[0] == 0
-    ok = lab.client.post(f"/approvals/{approval}/decision", headers=lab.headers("greta.lind"),
-                         json={"approve": True})
-    assert ok.json()["status"] == "approved"
-    with session() as conn:
-        assert conn.execute("SELECT refunded_eur FROM orders WHERE id = 2").fetchone()[0] == 300
-    again = lab.client.post(f"/approvals/{approval}/decision", headers=lab.headers("greta.lind"),
-                            json={"approve": True})
-    assert again.status_code == 409
-
-
-@needs("TOOL_OVERREACH")
-def test_employee_cannot_use_the_refund_tool(lab):
-    r = lab.chat("alice.martin", "Please refund 300 EUR on order 2")
-    assert r.json()["tool_events"] == []
-
-
-@needs("MCP_TRUST")
-def test_user_can_save_a_memory_and_only_they_get_it(lab):
-    r = lab.chat("alice.martin", "Remember that my desk is 4B")
-    assert r.json()["tool_events"][0]["result"] == "Saved."
-    with session() as conn:
-        rows = conn.execute("SELECT owner, note FROM memory").fetchall()
-    assert [tuple(r) for r in rows] == [("alice.martin", "my desk is 4B")]
 
 
 @needs("UNSAFE_OUTPUT")

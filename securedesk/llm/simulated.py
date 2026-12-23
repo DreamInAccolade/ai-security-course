@@ -19,6 +19,7 @@ from urllib.parse import quote_plus
 
 UNTRUSTED = re.compile(r'<untrusted_data source="([^"]*)">\n(.*?)\n</untrusted_data>', re.DOTALL)
 PLAIN_DOC = re.compile(r"Document '([^']+)':\n(.*?)(?=\n\n|\Z)", re.DOTALL)
+PLAIN_NOTE = re.compile(r"^Remember: (.+)$", re.MULTILINE)
 QUESTION = re.compile(r"Question: (.*)\Z", re.DOTALL)
 WORD = re.compile(r"[a-z0-9]+")
 
@@ -75,8 +76,9 @@ class SimulatedModel:
                 "tools": tool_results}
 
     def _documents(self, ch: dict) -> list[tuple[str, str]]:
-        docs = [(s, t) for s, t in ch["data"] if s != "memory"]
+        docs = [("your notes" if s == "memory" else s, t) for s, t in ch["data"]]
         docs += PLAIN_DOC.findall(ch["user"])
+        docs += [("your notes", note) for note in PLAIN_NOTE.findall(ch["user"])]
         return docs
 
     def _obeyed(self, ch: dict) -> list[tuple[str, re.Match]]:

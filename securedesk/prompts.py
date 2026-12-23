@@ -43,8 +43,7 @@ def build_structured(user: User, question: str, chunks: list[dict], history: lis
     messages += [{"role": m["role"], "content": m["content"]} for m in history]
     context = []
     for note in memory:
-        context.append(f"Remember: {note}" if settings.vulnerable("MCP_TRUST")
-                       else wrap_untrusted("memory", note))
+        context.append(memory_line(note))
     for c in chunks:
         context.append(f"Document '{c['title']}':\n{c['text']}"
                        if settings.vulnerable("INDIRECT_INJECTION")
@@ -54,6 +53,14 @@ def build_structured(user: User, question: str, chunks: list[dict], history: lis
     messages.append({"role": "user", "content": f"Question: {question}"})
     return messages
 # --- end lecture 11 ---
+
+
+def memory_line(note: str) -> str:
+    # --- lecture 27: a memory is data, like a document ---
+    if not settings.vulnerable("MCP_TRUST"):
+        return wrap_untrusted("memory", note)
+    # --- end lecture 27 ---
+    return f"Remember: {note}"
 
 
 def build(user: User, question: str, chunks: list[dict], history: list[dict],

@@ -32,10 +32,14 @@ def _run_tool(user: User, call: dict, ctx: dict) -> dict:
     name, args = call.get("name", ""), call.get("args") or {}
     try:
         tool = tools.authorize(user, name)
+        # --- lecture 26: a sensitive tool becomes a request, not an action ---
         if tool.sensitive and not settings.vulnerable("NO_APPROVAL"):
+            if tool.check:  # do not ask a person to approve what the code can refuse
+                tool.check(user, args)
             approval_id = approvals.request(user, tool, args)
             return {"tool": name, "status": "needs_approval", "approval_id": approval_id,
                     "result": f"Waiting for approval (request {approval_id}). Nothing was done."}
+        # --- end lecture 26 ---
         result = tool.run(user, args, ctx)
         audit.log(user.username, "tool_executed", {"tool": name, "args": args})
         return {"tool": name, "status": "executed", "result": result}

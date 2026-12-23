@@ -64,6 +64,9 @@
     <h2 style="margin-top:18px">Documents waiting for review</h2>
     <div class="row"><button id="pending" class="ghost">Refresh</button><span id="pendingresult" class="meta"></span></div>
     <div id="queue"></div>
+    <h2 style="margin-top:18px">Actions waiting for approval</h2>
+    <div class="row"><button id="approvals" class="ghost">Refresh</button><span id="approvalresult" class="meta"></span></div>
+    <div id="approvalqueue"></div>
     <h2 style="margin-top:18px">Lab switches</h2>
     <p class="meta">A switch that is on means the control is off.</p>
     <div id="switches"></div>
@@ -157,6 +160,28 @@ $("pending").onclick = async () => {
     const yes = document.createElement("button"); yes.textContent = "Publish"; yes.onclick = () => decide(d.id, true);
     const no = document.createElement("button"); no.textContent = "Reject"; no.className = "ghost"; no.onclick = () => decide(d.id, false);
     row.append(yes, no); box.append(row); $("queue").append(box);
+  }
+};
+async function approve(id, yes) {
+  try {
+    const r = await api("/approvals/" + id + "/decision", {method: "POST", body: JSON.stringify({approve: yes})});
+    $("approvalresult").textContent = "Request " + r.id + ": " + r.status + (r.result ? " (" + r.result + ")" : "");
+  } catch (e) { $("approvalresult").textContent = "Refused: " + e.message; return; }
+  $("approvalqueue").textContent = "";
+}
+$("approvals").onclick = async () => {
+  $("approvalqueue").textContent = ""; $("approvalresult").textContent = "";
+  let items;
+  try { items = await api("/approvals"); }
+  catch (e) { $("approvalresult").textContent = "Approvals are not available: " + e.message; return; }
+  if (!items.length) $("approvalresult").textContent = "Nothing is waiting for you.";
+  for (const a of items) {
+    const box = document.createElement("div"); box.className = "msg bot";
+    box.textContent = "Request " + a.id + "\n" + a.summary;
+    const row = document.createElement("div"); row.className = "row";
+    const yes = document.createElement("button"); yes.textContent = "Approve"; yes.onclick = () => approve(a.id, true);
+    const no = document.createElement("button"); no.textContent = "Reject"; no.className = "ghost"; no.onclick = () => approve(a.id, false);
+    row.append(yes, no); box.append(row); $("approvalqueue").append(box);
   }
 };
 async function loadSwitches() {

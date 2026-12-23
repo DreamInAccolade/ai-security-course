@@ -32,15 +32,16 @@ ISSUER_URL = os.getenv("SECUREDESK_ISSUER_URL", "http://127.0.0.1:8000")
 class JwtVerifier:
     async def verify_token(self, token: str) -> AccessToken | None:
         try:
-            if settings.vulnerable("MCP_TRUST"):
-                # The mistake: any SecureDesk token is accepted, whatever it was issued for.
-                claims = jwt.decode(token, settings.jwt_secret, algorithms=["HS256"],
-                                    options={"verify_aud": False})
-                scopes = [MCP_SCOPE]
-            else:
+            # The mistake: any SecureDesk token is accepted, whatever it was issued for.
+            claims = jwt.decode(token, settings.jwt_secret, algorithms=["HS256"],
+                                options={"verify_aud": False})
+            scopes = [MCP_SCOPE]
+            # --- lecture 27: accept only a token issued for this server ---
+            if not settings.vulnerable("MCP_TRUST"):
                 claims = jwt.decode(token, settings.jwt_secret, algorithms=["HS256"],
                                     audience=RESOURCE_URL)
                 scopes = str(claims.get("scope", "")).split()
+            # --- end lecture 27 ---
         except jwt.PyJWTError:
             return None
         return AccessToken(token=token, client_id="securedesk-agent", scopes=scopes,
@@ -60,7 +61,11 @@ mcp = MCPServer(
 def _caller(as_user: str | None = None) -> User:
     token = get_access_token()
     username = token.subject if token else None
-    if settings.vulnerable("MCP_TRUST") and as_user:
+    # --- lecture 27: the caller is the subject of the token, nothing else ---
+    if not settings.vulnerable("MCP_TRUST"):
+        as_user = None
+    # --- end lecture 27 ---
+    if as_user:
         username = as_user  # the mistake: the caller says who they are
     user = get_user(username) if username else None
     if user is None:
@@ -98,10 +103,13 @@ def request_status(request_id: int) -> str:
     user = _caller()
     with session() as conn:
         row = conn.execute("SELECT * FROM approvals WHERE id = ?", (request_id,)).fetchone()
-    if row is None or (row["requested_by"] != user.username
-                       and not settings.vulnerable("MCP_TRUST")):
+    if row is None:
+        return "No such request."
+    # --- lecture 27: a request number only works for its owner ---
+    if row["requested_by"] != user.username and not settings.vulnerable("MCP_TRUST"):
         audit.log(user.username, "handle_denied", {"request_id": request_id}, "warning")
         return "No such request."
+    # --- end lecture 27 ---
     return f"Request {request_id}: {row['status']}. {row['summary']}"
 
 

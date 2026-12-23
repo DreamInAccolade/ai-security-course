@@ -4,6 +4,7 @@ The agent never runs a sensitive tool. It files a request. A person with the
 right role, who is not the requester, approves or rejects it. The stored
 arguments are the ones that run: the model cannot change them afterwards.
 """
+# --- lecture 26: approval requests ---
 import json
 
 from fastapi import HTTPException
@@ -63,3 +64,4 @@ def decide(approver: User, approval_id: int, approve: bool) -> dict:
                      (status, approver.username, result, approval_id))
     audit.log(approver.username, "approval_" + status, {"id": approval_id, "tool": tool.name})
     return {"id": approval_id, "status": status, "result": result}
+# --- end lecture 26 ---
