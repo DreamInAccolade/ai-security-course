@@ -61,6 +61,9 @@ def decide(approver: User, approval_id: int, approve: bool) -> dict:
     if approve:
         requester = get_user(row["requested_by"])
         try:
+            # --- lecture 36: an approval cannot run a tool that is switched off ---
+            tools.authorize(requester, tool.name)
+            # --- end lecture 36 ---
             result = tool.run(requester, json.loads(row["args"]), {})
             status = "approved"
         except tools.ToolDenied as err:

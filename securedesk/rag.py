@@ -88,6 +88,11 @@ def ingest(user: User, title: str, content: str, audience: str = "all") -> dict:
                     "INSERT INTO chunks (document_id, text, embedding) VALUES (?, ?, ?)",
                     (doc_id, chunk, json.dumps(embed(title + " " + chunk))),
                 )
+    # --- lecture 34: an accepted upload is a security event too ---
+    if status == "published":
+        audit.log(user.username, "document_published",
+                  {"id": doc_id, "title": title, "sha256": digest[:12]})
+    # --- end lecture 34 ---
     if status != "published":
         audit.log(user.username, "document_" + status, {"title": title, "reason": reason},
                   severity="warning")

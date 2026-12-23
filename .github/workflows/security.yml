@@ -5,22 +5,22 @@ on:
     branches: [main]
   pull_request:
 
+# The pipeline only reads the code. It cannot push, comment or publish.
 permissions:
   contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python: ["3.14"]
+    timeout-minutes: 10
     env:
+      # Only used to sign test tokens inside this job. Not a real secret.
       SECUREDESK_JWT_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: ${{ matrix.python }}
+          python-version: "3.14"
           cache: pip
       - run: pip install -e ".[dev]" -c constraints.txt
       - name: Lint
@@ -33,7 +33,7 @@ jobs:
         run: python -m attacks.scoreboard --json reports/scoreboard.json
       - name: Known vulnerabilities in dependencies
         run: pip-audit
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: security-reports

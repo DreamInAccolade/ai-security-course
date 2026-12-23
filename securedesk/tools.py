@@ -160,11 +160,15 @@ REGISTRY = {t.name: t for t in (
 
 
 def tools_for(user: User) -> list[Tool]:
+    offered = list(REGISTRY.values())
     # --- lecture 25: the model only sees the tools of this role ---
     if not _overreach():
-        return [t for t in REGISTRY.values() if user.role in t.roles]
+        offered = [t for t in offered if user.role in t.roles]
     # --- end lecture 25 ---
-    return list(REGISTRY.values())
+    # --- lecture 36: a tool that is switched off is not offered ---
+    offered = [t for t in offered if t.name not in settings.disabled_tools]
+    # --- end lecture 36 ---
+    return offered
 
 
 def specs_for(user: User) -> list[dict]:
@@ -192,6 +196,10 @@ def authorize(user: User, name: str) -> Tool:
     tool = REGISTRY.get(name)
     if tool is None:
         raise ToolDenied(f"Unknown tool {name}")
+    # --- lecture 36: the kill switch wins over every role and every lab switch ---
+    if name in settings.disabled_tools:
+        raise ToolDenied(f"{name} is switched off for now")
+    # --- end lecture 36 ---
     # --- lecture 25: the server checks the role again when a tool is called ---
     if not _overreach() and user.role not in tool.roles:
         raise ToolDenied(f"Your role cannot use {name}")
