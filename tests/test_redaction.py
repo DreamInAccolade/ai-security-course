@@ -12,6 +12,8 @@ def test_an_employee_sees_none_of_it():
     result = redaction.redact(TEXT, "employee")
     assert result.found == {"API_KEY": 1, "IBAN": 1, "SALARY": 1}
     assert "184,500" not in result.text and "ES91" not in result.text
+    # The mask takes the whole unit: no "os" left behind after "euros".
+    assert redaction.redact("184 500 euros.", "employee").text == "[SALARY REDACTED]."
 
 
 def test_hr_sees_salary_and_bank_details_but_never_a_key():

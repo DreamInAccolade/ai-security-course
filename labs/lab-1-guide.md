@@ -34,6 +34,9 @@ Fill one row per finding. Write what you did and what you saw. Then rate each on
 Start from a clean database, or the document of F4 will interfere with your tests:
 stop the app, delete the file `securedesk.db`, start the app again.
 
+A reset also removes the "Parking rules" document you uploaded in lecture 9. Lectures 11 and 12 use it:
+before lecture 11, upload it again as alice.martin, exactly as in lecture 9.
+
 Find two more weaknesses. Try first without the hints.
 
 <details>
