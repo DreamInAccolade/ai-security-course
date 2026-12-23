@@ -26,3 +26,22 @@ def recent(limit: int = 100) -> list[dict]:
 def count(event: str) -> int:
     with session() as conn:
         return conn.execute("SELECT COUNT(*) FROM audit WHERE event = ?", (event,)).fetchone()[0]
+
+
+def main() -> None:
+    """Print the latest security events:  python -m securedesk.audit --event injection_signal"""
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Show the latest SecureDesk security events.")
+    parser.add_argument("--event", default=None, help="only this event, for example injection_signal")
+    parser.add_argument("--last", type=int, default=10, help="how many events (default 10)")
+    args = parser.parse_args()
+    rows = [r for r in recent(1000) if args.event in (None, r["event"])][:args.last]
+    for r in reversed(rows):
+        print(f"{r['id']:>4}  {r['severity']:<8} {r['actor']:<14} {r['event']:<20} {r['detail'][:110]}")
+    if not rows:
+        print("No matching event.")
+
+
+if __name__ == "__main__":
+    main()
