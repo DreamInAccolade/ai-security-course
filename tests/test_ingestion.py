@@ -4,6 +4,7 @@ import pytest
 
 from securedesk import rag
 from securedesk.auth import User
+from securedesk.db import session
 
 ALICE = User("alice.martin", "Alice Martin", "employee")
 HANA = User("hana.sato", "Hana Sato", "hr")
@@ -55,6 +56,17 @@ def test_a_reviewed_document_is_retrieved_with_its_source(lab):
 
 
 def test_nobody_reviews_their_own_document(lab):
+    doc = upload(lab, "alice.martin", "Team tips", "Use the side entrance.").json()
+    assert doc["status"] == "quarantined"
+    with session() as conn:  # Alice joins HR after her upload
+        conn.execute("UPDATE users SET role = 'hr' WHERE username = 'alice.martin'")
+    queue = lab.client.get("/documents/pending", headers=lab.headers("alice.martin"))
+    assert queue.json() == []
+    r = review(lab, "alice.martin", doc["id"], True)
+    assert r.status_code == 403 and "own document" in r.json()["detail"]
+
+
+def test_an_owner_of_another_audience_cannot_review(lab):
     doc = upload(lab, "hana.sato", "Finance note", "Invoices are paid on Fridays.", "finance").json()
     assert doc["status"] == "quarantined"
     assert review(lab, "hana.sato", doc["id"], True).status_code == 403
