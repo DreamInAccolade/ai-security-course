@@ -76,7 +76,8 @@ scoreboard, or on the page when `SECUREDESK_LAB=1`.
 | NO_LIMITS | No rate limit, size limit or step limit | LLM06, ASI08 |
 
 OWASP IDs refer to the OWASP Top 10 for LLM Applications 2026 and the OWASP Top 10
-for Agentic Applications for 2026.
+for Agentic Applications for 2026. These are the official names of the editions in force
+when this course was recorded for 2027.
 
 ## Where things are
 
@@ -111,3 +112,7 @@ Where each OWASP entry appears in the project: [docs/owasp-mapping.md](docs/owas
 `git diff lecture-11-start lecture-11-end` shows everything lecture 11 writes.
 On `starter`, `python -m attacks.scoreboard` starts at 0 of 17 and grows as you add each control to
 `securedesk/progress.py`.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
