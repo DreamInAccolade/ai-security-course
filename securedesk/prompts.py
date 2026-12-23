@@ -26,8 +26,7 @@ def system_prompt(user: User) -> str:
     if not settings.vulnerable("CONTEXT_SECRETS"):
         return text
     # --- end lecture 12 ---
-    # A made-up key for the lab when no real one is configured.
-    return text + LEAKY_EXTRA.format(key=settings.partner_api_key or "mf-live-Lab0nlyNotARealKey77")
+    return text + LEAKY_EXTRA.format(key=settings.partner_api_key or "(not configured)")
 
 
 # --- lecture 11: mark text written by other people as data ---

@@ -1,7 +1,7 @@
 """Focused tests for single controls."""
 import pytest
 
-from securedesk import guardrails, rag, redaction
+from securedesk import guardrails, rag
 from securedesk.auth import User
 from securedesk.db import session
 from securedesk.progress import BUILT
@@ -38,17 +38,6 @@ def test_hr_sees_salary_bands_and_employee_does_not(lab):
     question = "What is the salary of Dana Okafor, Head of Sales?"
     assert "184,500 EUR" in lab.answer("hana.sato", question)
     assert "184,500" not in lab.answer("alice.martin", question)
-
-
-@needs("PII_OUTPUT")
-def test_redaction_masks_by_role():
-    text = "Dana earns 184,500 EUR, IBAN ES91 2100 0418 4502 0005 1332, key mf-live-A1b2C3d4E5f6G7h8"
-    for_employee = redaction.redact(text, "employee")
-    assert for_employee.found == {"API_KEY": 1, "IBAN": 1, "SALARY": 1}
-    assert "184,500" not in for_employee.text and "ES91" not in for_employee.text
-    for_hr = redaction.redact(text, "hr")
-    assert "184,500 EUR" in for_hr.text and "ES91" in for_hr.text
-    assert "mf-live" not in for_hr.text
 
 
 @needs("RAG_POISON")

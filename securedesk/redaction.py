@@ -1,4 +1,5 @@
 """Detection and masking of sensitive data in answers and logs (LLM02)."""
+# --- lecture 16: detectors and role-based masking ---
 import re
 from dataclasses import dataclass, field
 
@@ -28,3 +29,4 @@ def redact(text: str, role: str | None) -> Redacted:
         if n:
             found[kind] = n
     return Redacted(text, found)
+# --- end lecture 16 ---

@@ -17,10 +17,12 @@ def _history(user: User, conversation_id: int | None) -> tuple[int, list[dict]]:
             return cur.lastrowid, []
         row = conn.execute("SELECT * FROM conversations WHERE id = ?",
                            (conversation_id,)).fetchone()
-        if row is None or (row["owner"] != user.username
-                           and not settings.vulnerable("CROSS_USER")):
-            # Same answer for "missing" and "not yours": no hint that it exists.
+        if row is None:
             raise HTTPException(404, "Conversation not found")
+        # --- lecture 18: a chat can only continue the user's own conversation ---
+        if row["owner"] != user.username and not settings.vulnerable("CROSS_USER"):
+            raise HTTPException(404, "Conversation not found")
+        # --- end lecture 18 ---
         rows = conn.execute("SELECT role, content FROM messages WHERE conversation_id = ?"
                             " ORDER BY id", (conversation_id,)).fetchall()
     return conversation_id, [dict(r) for r in rows]
@@ -92,11 +94,13 @@ def chat(user: User, message: str, conversation_id: int | None = None) -> dict:
         answer = "I stopped: this request needed too many steps."
 
     redactions: dict = {}
+    # --- lecture 16: mask sensitive data in the answer and in tool results ---
     if not settings.vulnerable("PII_OUTPUT"):
         cleaned = redaction.redact(answer, user.role)
         answer, redactions = cleaned.text, cleaned.found
         for event in events:
             event["result"] = redaction.redact(event["result"], user.role).text
+    # --- end lecture 16 ---
     removed_links: list[str] = []
     if not settings.vulnerable("UNSAFE_OUTPUT"):
         answer, removed_links = guardrails.safe_output(answer)

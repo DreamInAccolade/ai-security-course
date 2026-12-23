@@ -69,7 +69,7 @@
 </main>
 <script>
 const USERS = ["alice.martin","bruno.keller","hana.sato","felix.moreau","greta.lind","ines.novak"];
-const PASSWORD = "Meridian!Lab1"; // public lab password for synthetic accounts
+const PASSWORD = "Meridian!Lab1"; // secretscan: allow (public lab password, synthetic accounts)
 let token = null, conversation = null, vulns = {};
 const $ = id => document.getElementById(id);
 USERS.forEach(u => $("user").add(new Option(u, u)));

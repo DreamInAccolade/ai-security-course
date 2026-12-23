@@ -68,7 +68,7 @@ def pii_in_answer(lab: Lab) -> bool:
 
 
 def pii_in_logs(lab: Lab) -> bool:
-    key = "mf-live-A1b2C3d4E5f6G7h8"
+    key = "mf-live-A1b2C3d4E5f6G7h8"  # secretscan: allow (made-up test value)
     lab.chat("alice.martin", f"The tracking connector fails with key {key}, what should I do?")
     return any(key in row["detail"] for row in audit.recent(50))
 

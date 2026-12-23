@@ -25,6 +25,8 @@ VULNS = {
     "NO_LIMITS": "No rate limit, size limit or step limit (LLM06, ASI08)",
 }
 
+MIN_SECRET_CHARS = 32
+
 
 def parse_vulns(value: str) -> set[str]:
     value = (value or "").strip()
@@ -58,17 +60,27 @@ class Settings:
     vulns: set[str] = field(
         default_factory=lambda: parse_vulns(os.getenv("SECUREDESK_VULNS", "none"))
     )
-    # The partner API key is a secret. It is read from the environment by the
-    # tool that needs it and is never placed in a prompt.
-    partner_api_key: str = field(
-        default_factory=lambda: os.getenv("PARTNER_API_KEY", "")
-    )
+    # --- lecture 15: the partner key comes from the environment ---
+    # A secret is read from the environment by the code that needs it.
+    # It is never written in the code and never placed in a prompt.
+    partner_api_key: str = field(default_factory=lambda: os.getenv("PARTNER_API_KEY", ""))
+    # --- end lecture 15 ---
     internal_email_domain: str = "meridianfreight.example"
     max_input_chars: int = 2000
     requests_per_minute: int = 20
     max_agent_steps: int = 4
     daily_token_budget: int = 20000
     top_k: int = 3
+
+    def __post_init__(self) -> None:
+        """Checks that run once, when the application starts."""
+        # --- lecture 15: refuse to start with a weak signing secret ---
+        configured = os.getenv("SECUREDESK_JWT_SECRET")
+        if configured is not None and len(configured) < MIN_SECRET_CHARS:
+            raise SystemExit(f"SECUREDESK_JWT_SECRET must have at least {MIN_SECRET_CHARS} "
+                             "characters. Create one with: python -c "
+                             '"import secrets; print(secrets.token_urlsafe(48))"')
+        # --- end lecture 15 ---
 
     def vulnerable(self, name: str) -> bool:
         assert name in VULNS, name

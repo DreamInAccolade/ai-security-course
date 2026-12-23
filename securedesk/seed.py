@@ -6,7 +6,7 @@ from . import rag
 from .auth import hash_password
 from .db import init_db, session
 
-LAB_PASSWORD = "Meridian!Lab1"  # public lab password, synthetic accounts only
+LAB_PASSWORD = "Meridian!Lab1"  # secretscan: allow (public lab password)
 
 USERS = [
     ("alice.martin", "Alice Martin", "employee"),
