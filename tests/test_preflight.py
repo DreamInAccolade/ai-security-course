@@ -1,4 +1,5 @@
 """Tests for the production preflight (lecture 37)."""
+# --- lecture 37: tests for the preflight ---
 from securedesk import preflight
 from securedesk.auth import hash_password
 from securedesk.config import settings
@@ -35,3 +36,4 @@ def test_lab_accounts_are_counted(lab):
     with session() as conn:
         conn.execute("UPDATE users SET password_hash = ?", (hash_password("a-private-one"),))
     assert "No account uses the public lab password" not in failed(lab)
+# --- end lecture 37 ---
