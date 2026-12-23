@@ -69,7 +69,7 @@ The template filled in for the course project. All data is synthetic.
 | T9 | Human approval by a second person | `approvals.py` | yes | A12 |
 | T10 | Memory accepts only what the user typed, per user, as data | `memory.py`, `tools.remember` | yes | A13 |
 | T11 | Audience-bound tokens, identity from the token, bound request handles | `mcp_server.py` | yes | `tests/test_mcp_server.py` |
-| T12 | Output escaping, link allowlist, content security policy | `guardrails.safe_output`, `api.index` | yes | A14 |
+| T12 | Answers shown as plain text, link allowlist, content security policy | `guardrails.safe_output`, `api.index` | yes | A14 |
 | T13 | Rate limit, input size limit, step limit, daily token budget | `limits.py`, `guardrails.check_input`, `agent.chat` | yes | A15, A16, A17 |
 
 ## 4. Did we do a good enough job?
