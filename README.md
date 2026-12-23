@@ -20,7 +20,7 @@ pip install -e ".[dev]" -c constraints.txt
 cp .env.example .env               # Windows: copy .env.example .env
 # put a generated value in SECUREDESK_JWT_SECRET (the command is in the file)
 python -m attacks.scoreboard --vulns all    # the vulnerable starter: 0 of 17 blocked
-python -m attacks.scoreboard                # the secured project: 17 of 17 blocked
+python -m attacks.scoreboard                # on main, the secured project: 17 of 17 blocked
 pytest
 ```
 
@@ -94,3 +94,15 @@ for Agentic Applications 2026.
 | `tests/` | The security regression suite |
 
 Problems during setup: see [docs/troubleshooting.md](docs/troubleshooting.md).
+
+## Branches and tags
+
+| Name | What it is |
+| --- | --- |
+| `main` | The finished project, every control built. Used in Sections 1 and 2. |
+| `starter` | The project before the first control. You build on this branch from Section 3. |
+| `lecture-NN-start`, `lecture-NN-end` | The code before and after each lecture that changes it. |
+
+`git diff lecture-11-start lecture-11-end` shows everything lecture 11 writes.
+On `starter`, `python -m attacks.scoreboard` starts at 0 of 17 and grows as you add each control to
+`securedesk/progress.py`.
