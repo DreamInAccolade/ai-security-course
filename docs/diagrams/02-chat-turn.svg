@@ -41,7 +41,7 @@
 <text x="1370.0" y="479" font-size="23" font-weight="400" text-anchor="middle" fill="#16202b">no link to an unknown site</text>
 <text x="1370.0" y="514" font-size="23" font-weight="400" text-anchor="middle" fill="#16202b">lecture 29</text>
 <rect x="40" y="610" width="1505" height="85" rx="14" fill="#e6f4ea" stroke="#2e7d4f" stroke-width="3"/>
-<text x="792.5" y="661" font-size="25" font-weight="400" text-anchor="middle" fill="#16202b">Audit trail: every refusal, every tool call and every upload is recorded, with sensitive data masked</text>
+<text x="792.5" y="660" font-size="22" font-weight="400" text-anchor="middle" fill="#16202b">Audit trail: every chat, every tool call, every upload and every limit refusal is recorded, with sensitive data masked</text>
 <rect x="40" y="725" width="1505" height="85" rx="14" fill="#fde3e1" stroke="#c0392b" stroke-width="3"/>
 <text x="792.5" y="777" font-size="27" font-weight="700" text-anchor="middle" fill="#16202b">The controls around the model hold even when the model in the middle is fooled</text>
 </svg>

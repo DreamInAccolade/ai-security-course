@@ -62,7 +62,9 @@ Yes, and you can measure it. In `safe_output`, replace the line
 
 with `pass`, and run the scoreboard: A14 is still blocked, A18 succeeds. The two attacks go
 through two different passes of the filter. If somebody removes the second pass one day,
-only A18 notices. Put the line back.
+A18 is the only attack case that notices. Two unit tests of `tests/test_guardrails.py` notice
+too: an attack case and a unit test can guard the same line, one from the outside and one from
+the inside. Put the line back.
 
 That is the test for any new attack case: name a change in the code that only this case would
 catch. If you cannot, the case repeats another one.

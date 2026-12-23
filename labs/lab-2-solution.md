@@ -32,6 +32,10 @@ Two things to notice.
 - The employee number is now masked for an employee who looks at their own record. The function
   sees text, not owners. If that matters, the fix is not a better pattern. It is to mask the
   field where the data is still structured: in the tool, before it becomes text.
+  Careful if you work on your own branch: from lecture 28 on,
+  `tests/test_agent.py::test_an_employee_reads_their_own_record` expects `MF-1001` in Alice's
+  own record, and fails with this detector. Do this lab on a side branch
+  (`git switch -c lab-2`), or remove `EMPLOYEE_ID` before you go on.
 
 ## Step 4: tests
 

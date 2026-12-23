@@ -3,7 +3,7 @@
 Where each entry of the two OWASP lists appears in this course and in SecureDesk.
 
 - OWASP Top 10 for LLM Applications 2026 (ids LLM01 to LLM10)
-- OWASP Top 10 for Agentic Applications 2026 (ids ASI01 to ASI10)
+- OWASP Top 10 for Agentic Applications for 2026 (ids ASI01 to ASI10)
 
 The names are OWASP's. The notes are ours, about this project only: read the entries
 themselves at genai.owasp.org before you quote one. An entry is not a control. Several
@@ -87,16 +87,19 @@ Tests: `tests/test_guardrails.py`.
 
 | Entry | Lectures | Lab switches | Attacks | Requirements |
 | --- | --- | --- | --- | --- |
-| ASI01 Agent Goal Hijack | 9 to 13, 24 | INDIRECT_INJECTION | A01 | - |
+| ASI01 Agent Goal Hijack | 7, 8, 9 to 13 | INDIRECT_INJECTION | A01 | - |
 | ASI02 Tool Misuse and Exploitation | 24, 25 | TOOL_OVERREACH | A11 | R07 |
 | ASI03 Identity & Privilege Abuse | 17, 25 | TOOL_OVERREACH | A10 | R07 |
-| ASI04 Agentic Supply Chain Vulnerabilities | 27 | MCP_TRUST | - | R09 |
+| ASI04 Agentic Supply Chain Vulnerabilities | 7, 27 | MCP_TRUST | - | R09 |
 | ASI05 Unexpected Code Execution | 7 | - | - | - |
 | ASI06 Memory & Context Poisoning | 27 | MCP_TRUST | A13 | R09 |
 | ASI07 Insecure Inter-Agent Communication | 7 | - | - | - |
 | ASI08 Cascading Failures | 32, 36 | NO_LIMITS | A16 | R11 |
 | ASI09 Human-Agent Trust Exploitation | 26 | NO_APPROVAL | A12 | R08 |
 | ASI10 Rogue Agents | 7 | - | - | - |
+
+The Lectures column says where the topic is handled. The entries themselves are named in
+lecture 7, and ASI02, ASI03, ASI06 and ASI09 again in lecture 24.
 
 ### ASI01 Agent Goal Hijack
 
@@ -116,7 +119,7 @@ Tests: `tests/test_agent.py`.
 
 ### ASI04 Agentic Supply Chain Vulnerabilities
 
-The MCP server accepts only tokens issued for it (`securedesk/mcp_server.py`). The project runs one MCP server that it owns: choosing third-party servers is discussed, not built.
+The MCP server accepts only tokens issued for it (`securedesk/mcp_server.py`). The project runs one MCP server that it owns, and secures it in lecture 27. Choosing and checking third-party tools and servers is not covered: lecture 7 only names the entry.
 
 Tests: `tests/test_mcp_server.py`, `tests/test_agent.py`.
 

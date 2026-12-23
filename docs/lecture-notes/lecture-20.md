@@ -40,6 +40,15 @@ Replace the line `TODO lecture 20: every upload goes through the gate`. Keep the
     # --- end lecture 20 ---
 ```
 
+## 3. `securedesk/progress.py`: register the control
+
+Add this line inside `BUILT = frozenset({ ... })`. Until you do, the tests and the scoreboard
+treat the control as not built.
+
+```python
+    "RAG_POISON",
+```
+
 ## Check
 
 ```
@@ -47,3 +56,6 @@ ruff check .
 pytest
 python -m attacks.scoreboard
 ```
+
+Before lecture 34, `ruff check .` reports unused imports (F401). Later lectures use them:
+do not remove them. Any other message is yours to fix.
