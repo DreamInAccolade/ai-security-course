@@ -24,9 +24,13 @@ def parse(text: str) -> list[dict]:
     rows = []
     for line in text.splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) == 5 and re.fullmatch(r"R\d+", cells[0]):
-            rows.append({"id": cells[0], "text": cells[1], "owasp": cells[2].split(),
-                         "tests": cells[3].split(), "attacks": cells[4].split()})
+        if not re.match(r"[Rr]\d", cells[0]):
+            continue  # the header, the separator, the text around the table
+        if len(cells) != 5 or not re.fullmatch(r"R\d+", cells[0]):
+            # A row that cannot be read must never disappear in silence.
+            raise SystemExit(f"Cannot read this row of the requirements table: {line.strip()}")
+        rows.append({"id": cells[0], "text": cells[1], "owasp": cells[2].split(),
+                     "tests": cells[3].split(), "attacks": cells[4].split()})
     return rows
 
 
@@ -56,17 +60,24 @@ def unlinked(rows: list[dict], tests: dict, attacks: dict) -> list[str]:
     return sorted((set(tests) | set(attacks)) - named)
 
 
+def read_junit(xml_text: str) -> dict[str, tuple[int, int]]:
+    """File name -> (tests that passed, tests that did not). A skipped test did not pass."""
+    results: dict[str, list[int]] = {}
+    for case in ET.fromstring(xml_text).iter("testcase"):
+        parts = case.get("classname", "").split(".")
+        while len(parts) > 1 and not (ROOT / ("/".join(parts) + ".py")).is_file():
+            parts.pop()  # a test inside a class: drop the class name
+        bad = any(child.tag in ("failure", "error", "skipped") for child in case)
+        results.setdefault("/".join(parts) + ".py", [0, 0])[1 if bad else 0] += 1
+    return {name: (good, bad) for name, (good, bad) in results.items()}
+
+
 def run_tests() -> dict[str, tuple[int, int]]:
     with tempfile.TemporaryDirectory() as folder:
         report = Path(folder) / "junit.xml"
         subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
                         f"--junitxml={report}"], cwd=ROOT, capture_output=True, check=False)
-        results: dict[str, list[int]] = {}
-        for case in ET.parse(report).getroot().iter("testcase"):
-            name = case.get("classname", "").replace(".", "/") + ".py"
-            bad = any(child.tag in ("failure", "error", "skipped") for child in case)
-            results.setdefault(name, [0, 0])[1 if bad else 0] += 1
-    return {name: (good, bad) for name, (good, bad) in results.items()}
+        return read_junit(report.read_text(encoding="utf-8"))
 
 
 def run_attacks() -> dict[str, bool]:

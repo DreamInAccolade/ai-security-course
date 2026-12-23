@@ -48,14 +48,19 @@ def book_room(user: User, args: dict, ctx: dict) -> str:
     if room not in ROOMS:
         raise ToolDenied(f"Unknown room. The rooms are {', '.join(ROOMS)}")
     try:
-        date.fromisoformat(day)
+        # Store the date in one spelling only: "20270315" is the same day as "2027-03-15",
+        # and two spellings of a day would slip past the limits below.
+        day = date.fromisoformat(day).isoformat()
     except ValueError:
         raise ToolDenied("The day must look like 2027-03-15") from None
-    if not isinstance(start, int) or not isinstance(hours, int) or hours < 1:
+    if type(start) is not int or type(hours) is not int or hours < 1:
         raise ToolDenied("A booking needs a start hour and a number of hours")
     if start < FIRST_HOUR or start + hours > LAST_HOUR:
         raise ToolDenied(f"Rooms can be booked between {FIRST_HOUR}:00 and {LAST_HOUR}:00")
     with session() as conn:
+        # Take the write lock first: counting and inserting must be one step, or two
+        # requests sent at the same moment both pass the checks (as in lecture 26).
+        conn.execute("BEGIN IMMEDIATE")
         # The business rules. The server applies them, whatever the model was told.
         if not _overreach():
             if hours > MAX_HOURS:

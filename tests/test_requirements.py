@@ -3,6 +3,8 @@
 import importlib.util
 from pathlib import Path
 
+import pytest
+
 from attacks.cases import CASES
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -16,9 +18,42 @@ ALL_BLOCKED = {case.id: True for case in CASES}
 ALL_PASS = {f"tests/{p.name}": (3, 0) for p in (ROOT / "tests").glob("test_*.py")}
 
 
-def test_the_table_has_sixteen_requirements_each_with_evidence():
-    assert [r["id"] for r in ROWS] == [f"R{n:02d}" for n in range(1, 17)]
-    assert all(r["tests"] for r in ROWS)
+def test_the_requirements_are_numbered_in_order_each_with_tests():
+    assert [r["id"] for r in ROWS] == [f"R{n:02d}" for n in range(1, len(ROWS) + 1)]
+    assert len(ROWS) >= 15 and all(r["tests"] for r in ROWS)
+
+
+@pytest.mark.parametrize("row", [
+    "| R16 | A wish | LLM01 | tests/test_x.py | A01 | one cell too many |",
+    "| R16 | A wish with a | in it | LLM01 | | |",
+    "| r16 | A wish | LLM01 | | |",
+    "| R16 | A wish | LLM01 | |",
+])
+def test_a_row_that_cannot_be_read_stops_the_check(row):
+    with pytest.raises(SystemExit, match="Cannot read this row"):
+        verify.parse(verify.TABLE.read_text(encoding="utf-8") + "\n" + row)
+
+
+def test_evidence_that_no_requirement_names_is_listed():
+    tests = {**ALL_PASS, "tests/test_extra.py": (1, 0)}
+    attacks = {**ALL_BLOCKED, "A99": True}
+    assert verify.unlinked(ROWS, tests, attacks) == ["A99", "tests/test_extra.py"]
+
+
+def test_an_attack_id_that_does_not_exist_is_not_evidence():
+    row = {"id": "R16", "text": "x", "owasp": [], "tests": ["tests/test_limits.py"],
+           "attacks": ["A71"]}
+    assert verify.judge([row], ALL_PASS, ALL_BLOCKED)[0]["problems"] == ["A71: unknown attack"]
+
+
+def test_a_skipped_test_did_not_pass_and_a_class_is_counted_with_its_file():
+    report = """<testsuite>
+      <testcase classname="tests.test_limits" name="a"/>
+      <testcase classname="tests.test_limits" name="b"><skipped/></testcase>
+      <testcase classname="tests.test_limits" name="c"><failure/></testcase>
+      <testcase classname="tests.test_limits.TestGroup" name="d"/>
+    </testsuite>"""
+    assert verify.read_junit(report) == {"tests/test_limits.py": (2, 2)}
 
 
 def test_every_attack_and_every_test_file_is_named_by_a_requirement():

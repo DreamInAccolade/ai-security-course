@@ -19,8 +19,8 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]" -c constraints.txt
 cp .env.example .env               # Windows: copy .env.example .env
 # put a generated value in SECUREDESK_JWT_SECRET (the command is in the file)
-python -m attacks.scoreboard --vulns all    # the vulnerable starter: 0 of 18 blocked
-python -m attacks.scoreboard                # on main, the secured project: 18 of 18 blocked
+python -m attacks.scoreboard --vulns all    # the vulnerable starter: 0 of 17 blocked
+python -m attacks.scoreboard                # on main, the secured project: 17 of 17 blocked
 pytest
 ```
 
@@ -104,5 +104,5 @@ Problems during setup: see [docs/troubleshooting.md](docs/troubleshooting.md).
 | `lecture-NN-start`, `lecture-NN-end` | The code before and after each lecture that changes it. |
 
 `git diff lecture-11-start lecture-11-end` shows everything lecture 11 writes.
-On `starter`, `python -m attacks.scoreboard` starts at 0 of 18 and grows as you add each control to
+On `starter`, `python -m attacks.scoreboard` starts at 0 of 17 and grows as you add each control to
 `securedesk/progress.py`.

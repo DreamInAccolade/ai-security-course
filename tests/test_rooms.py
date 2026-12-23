@@ -1,4 +1,6 @@
 """Tests for the meeting room tools (final project, option A)."""
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 
 from attacks.cases import plant
@@ -72,11 +74,36 @@ def test_bad_arguments_are_refused(lab, change, message):
 
 
 def test_the_caller_cannot_book_for_someone_else(lab):
-    user = get_user("alice.martin")
     with pytest.raises(tools.ToolDenied, match="Unknown argument booked_by"):
         tools.check_arguments(tools.REGISTRY["book_room"], {
             "room": "Atlas", "day": DAY, "start_hour": 9, "hours": 1, "booked_by": "bruno.keller"})
-    assert user.username == "alice.martin"
+
+
+def test_another_spelling_of_the_day_does_not_escape_the_limits(lab):
+    book("alice.martin", start_hour=8)
+    book("alice.martin", start_hour=10, day="20270315")
+    with pytest.raises(tools.ToolDenied, match="already hold 2 bookings"):
+        book("alice.martin", start_hour=12, day="2027-W11-1")
+    with pytest.raises(tools.ToolDenied, match="already booked"):
+        book("bruno.keller", start_hour=8, day="20270315")
+    with session() as conn:
+        assert {r[0] for r in conn.execute("SELECT day FROM bookings")} == {DAY}
+
+
+def test_requests_sent_at_the_same_moment_cannot_pass_the_limits(lab):
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        def attempt(n):
+            try:
+                return book("alice.martin", room=tools.ROOMS[n % 3], start_hour=8 + n)
+            except tools.ToolDenied:
+                return None
+        done = [r for r in pool.map(attempt, range(8)) if r]
+    assert len(done) == 2 and len(bookings()) == 2
+
+
+def test_true_is_not_a_number_of_hours(lab):
+    with pytest.raises(tools.ToolDenied, match="needs a start hour"):
+        book("alice.martin", hours=True)
 
 
 def test_a_fooled_model_cannot_block_the_rooms(lab):

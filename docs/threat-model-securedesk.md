@@ -74,15 +74,15 @@ The template filled in for the course project. All data is synthetic.
 | T11 | Audience-bound tokens, identity from the token, bound request handles | `mcp_server.py` | yes | `tests/test_mcp_server.py` |
 | T12 | Answers shown as plain text, link allowlist, content security policy | `guardrails.safe_output`, `api.index` | yes | A14 |
 | T13 | Rate limit, input size limit, step limit, daily token budget | `limits.py`, `guardrails.check_input`, `agent.chat` | yes | A15, A16, A17 |
-| T14 | A booking lasts 4 hours at most, 2 bookings per person and per day | `tools.book_room` | yes | A18 |
+| T14 | A booking lasts 4 hours at most, 2 bookings per person and per day | `tools.book_room` | yes | A19 |
 | T15 | The booking belongs to the signed-in user; no "booked by" argument; a refusal does not say who holds the room | `tools.book_room`, `tools.check_arguments` | yes | `tests/test_rooms.py` |
 | T16 | Room from a fixed list, day parsed as a date, hours and start checked as integers in a range | `tools.book_room` | yes | `tests/test_rooms.py` |
 
 ## 4. Did we do a good enough job?
 
-- Attack suite result: 18 of 18 blocked on this branch, 0 of 18 with every control off.
+- Attack suite result: 18 of 18 blocked on this branch, 0 of 18 with every control off (17 on `main`).
 - Accepted for meeting rooms (T14): a poisoned document can still make a reader's agent place
-  two short bookings in that reader's name. They are visible in "my bookings" and in the audit
+  two bookings of up to four hours in that reader's name. They are visible in "my bookings" and in the audit
   trail (`tool_executed`). The room owner accepted this; a cancel tool is the next step.
 - Threats with no "yes" control: T1. A user who extracts the rules learns nothing secret,
   because of the T3 control. This risk is accepted by the product owner (fictional role).
