@@ -48,6 +48,11 @@
     <div class="row" style="margin-top:8px">
       <button id="send">Send</button>
       <button id="fresh" class="ghost">New conversation</button>
+      <span id="convid" class="meta"></span>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <input id="openid" aria-label="Conversation number" placeholder="Conversation number" inputmode="numeric" style="width:190px">
+      <button id="open" class="ghost">Open conversation</button>
     </div>
   </section>
   <section>
@@ -93,17 +98,28 @@ $("signin").onclick = async () => {
   try {
     token = null;
     const r = await api("/auth/login", {method: "POST", body: JSON.stringify({username: $("user").value, password: PASSWORD})});
-    token = r.access_token; conversation = null; $("log").textContent = "";
+    token = r.access_token; setConversation(null); $("log").textContent = "";
     const me = await api("/me"); $("who").textContent = me.full_name + " (" + me.role + ")";
   } catch (e) { $("who").textContent = "Sign-in failed: " + e.message; }
 };
-$("fresh").onclick = () => { conversation = null; $("log").textContent = ""; };
+function setConversation(id) { conversation = id; $("convid").textContent = id ? "Conversation " + id : ""; }
+$("fresh").onclick = () => { setConversation(null); $("log").textContent = ""; };
+$("open").onclick = async () => {
+  const id = parseInt($("openid").value, 10); if (!id) return;
+  $("log").textContent = "";
+  try {
+    const r = await api("/conversations/" + id);
+    setConversation(r.id);
+    r.messages.forEach(m => add(m.role === "user" ? "user" : "bot", m.content));
+    add("bot", "Conversation " + r.id + " belongs to " + r.owner + ".");
+  } catch (e) { setConversation(null); add("bot err", "Request refused: " + e.message); }
+};
 $("send").onclick = async () => {
   const message = $("message").value.trim(); if (!message) return;
   add("user", message); $("message").value = "";
   try {
     const r = await api("/chat", {method: "POST", body: JSON.stringify({message, conversation_id: conversation})});
-    conversation = r.conversation_id;
+    setConversation(r.conversation_id);
     const meta = [];
     if (r.sources.length) meta.push("Sources: " + r.sources.map(s => s.title).join(", "));
     r.tool_events.forEach(e => meta.push("Tool " + e.tool + ": " + e.status));
