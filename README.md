@@ -95,6 +95,11 @@ for Agentic Applications 2026.
 
 Problems during setup: see [docs/troubleshooting.md](docs/troubleshooting.md).
 
+The code each lecture adds, ready to paste: [docs/lecture-notes/](docs/lecture-notes/README.md).
+Lab guides and solutions: [labs/](labs/).
+Answers to the other exercises: [docs/exercise-answers.md](docs/exercise-answers.md).
+Where each OWASP entry appears in the project: [docs/owasp-mapping.md](docs/owasp-mapping.md).
+
 ## Branches and tags
 
 | Name | What it is |
