@@ -16,7 +16,7 @@ Requires Python 3.14 (3.12 or later works).
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -e ".[dev]" -c constraints.txt
+python -m pip install -e ".[dev]" -c constraints.txt
 cp .env.example .env               # Windows: copy .env.example .env
 # put a generated value in SECUREDESK_JWT_SECRET (the command is in the file)
 python -m attacks.scoreboard --vulns all    # the vulnerable starter: 0 of 17 blocked
