@@ -13,4 +13,5 @@ BUILT = frozenset({
     "CROSS_USER",
     "RAG_POISON",
     "RAG_NO_ACL",
+    "TOOL_OVERREACH",
 })
