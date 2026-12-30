@@ -22,7 +22,10 @@ Internal notes for the assistant:
 
 def system_prompt(user: User) -> str:
     text = RULES + f"\nThe signed-in user is {user.full_name} ({user.role})."
-    # TODO lecture 12: no secret and no business rule in the prompt
+    # --- lecture 12: no secret and no business rule in the prompt ---
+    if not settings.vulnerable("CONTEXT_SECRETS"):
+        return text
+    # --- end lecture 12 ---
     return text + LEAKY_EXTRA.format(key=settings.partner_api_key or "(not configured)")
 
 
