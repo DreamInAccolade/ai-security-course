@@ -148,7 +148,11 @@ def retrieve(user: User, question: str, top_k: int | None = None) -> list[dict]:
            " FROM chunks c JOIN documents d ON d.id = c.document_id"
            " WHERE d.status = 'published'")
     params: tuple = ()
-    # TODO lecture 22: the permission filter is part of the query
+    # --- lecture 22: the permission filter is part of the query ---
+    if not settings.vulnerable("RAG_NO_ACL"):
+        sql += " AND d.audience IN ('all', ?)"
+        params = (user.role,)
+    # --- end lecture 22 ---
     with session() as conn:
         rows = conn.execute(sql, params).fetchall()
     query = embed(question)

@@ -12,4 +12,5 @@ BUILT = frozenset({
     "PII_OUTPUT",
     "CROSS_USER",
     "RAG_POISON",
+    "RAG_NO_ACL",
 })
