@@ -95,7 +95,47 @@ def ingest(user: User, title: str, content: str, audience: str = "all") -> dict:
     return {"id": doc_id, "status": status, "reason": reason, "sha256": digest}
 
 
-# TODO lecture 21: the review queue
+# --- lecture 21: the review queue ---
+def pending_for(user: User) -> list[dict]:
+    """Quarantined documents that this user may review."""
+    mine = sorted(PUBLISHERS.get(user.role, set()))
+    if not mine:
+        return []
+    marks = ", ".join("?" for _ in mine)
+    with session() as conn:
+        rows = conn.execute(
+            "SELECT id, title, audience, uploaded_by, sha256 FROM documents"
+            f" WHERE status = 'quarantined' AND audience IN ({marks}) AND uploaded_by != ?"
+            " ORDER BY id", (*mine, user.username)).fetchall()
+        result = []
+        for row in rows:
+            chunks = conn.execute("SELECT text FROM chunks WHERE document_id = ? ORDER BY id",
+                                  (row["id"],)).fetchall()
+            result.append(dict(row) | {"content": "\n\n".join(c["text"] for c in chunks)})
+    return result
+
+
+def review(user: User, document_id: int, publish: bool) -> dict:
+    """An owner of the audience publishes or rejects a quarantined document."""
+    with session() as conn:
+        row = conn.execute("SELECT * FROM documents WHERE id = ? AND status = 'quarantined'",
+                           (document_id,)).fetchone()
+        if row is None:
+            raise HTTPException(404, "No document is waiting under this number")
+        if row["audience"] not in PUBLISHERS.get(user.role, set()):
+            raise HTTPException(403, "You do not review documents for this audience")
+        if row["uploaded_by"] == user.username:
+            raise HTTPException(403, "You cannot review your own document")
+        status = "published" if publish else "rejected"
+        conn.execute("UPDATE documents SET status = ?, reject_reason = ? WHERE id = ?",
+                     (status, None if publish else f"rejected by {user.username}", document_id))
+        if not publish:
+            conn.execute("DELETE FROM chunks WHERE document_id = ?", (document_id,))
+    audit.log(user.username, "document_reviewed",
+              {"id": document_id, "title": row["title"], "uploaded_by": row["uploaded_by"],
+               "decision": status})
+    return {"id": document_id, "status": status}
+# --- end lecture 21 ---
 
 
 def retrieve(user: User, question: str, top_k: int | None = None) -> list[dict]:

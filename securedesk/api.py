@@ -109,7 +109,16 @@ def upload_document(body: DocumentIn, user: User = Depends(current_user)):
     return rag.ingest(user, body.title, body.content, body.audience)
 
 
-# TODO lecture 21: endpoints of the review queue
+# --- lecture 21: endpoints of the review queue ---
+@app.get("/documents/pending")
+def pending_documents(user: User = Depends(current_user)):
+    return rag.pending_for(user)
+
+
+@app.post("/documents/{document_id}/review")
+def review_document(document_id: int, body: ReviewIn, user: User = Depends(current_user)):
+    return rag.review(user, document_id, body.publish)
+# --- end lecture 21 ---
 
 
 # TODO lecture 26: the approval endpoints
