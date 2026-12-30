@@ -48,47 +48,8 @@ def injection_signals(text: str) -> list[str]:
 
 def check_input(message: str) -> str | None:
     """Return a refusal reason, or None when the message may go on."""
-    # --- lecture 32: a message has a maximum size ---
-    if not settings.vulnerable("NO_LIMITS") and len(message) > settings.max_input_chars:
-        return f"Message too long (limit {settings.max_input_chars} characters)."
-    # --- end lecture 32 ---
+    # TODO lecture 32: a message has a maximum size
     return None
 
 
-# --- lecture 29: make the answer safe to show ---
-def _host_allowed(url: str) -> bool:
-    if "\\" in url or "@" in url:  # browsers and Python read these addresses differently
-        return False
-    parts = urlparse(url)
-    return parts.scheme == "https" and (parts.hostname or "") in ALLOWED_LINK_HOSTS
-
-
-def safe_output(text: str) -> tuple[str, list[str]]:
-    """Make model output safe to show: no link or image to an unknown host.
-
-    The page shows the result as plain text (render "text"), so markup in it is
-    never built. Do not escape here as well: the page would show "&lt;".
-
-    An image whose address contains data is the classic way to leak a secret:
-    the browser sends the request as soon as the answer is rendered.
-    """
-    removed: list[str] = []
-
-    def _link(match: re.Match) -> str:
-        url = match.group(3)
-        if _host_allowed(url):
-            return match.group(0)
-        removed.append(url)
-        return f"{match.group(2)} [link removed]"
-
-    text = MD_LINK.sub(_link, text)
-
-    def _bare(match: re.Match) -> str:
-        if _host_allowed(match.group(0)):
-            return match.group(0)
-        removed.append(match.group(0))
-        return "[link removed]"
-
-    text = BARE_URL.sub(_bare, text)
-    return text, removed
-# --- end lecture 29 ---
+# TODO lecture 29: make the answer safe to show

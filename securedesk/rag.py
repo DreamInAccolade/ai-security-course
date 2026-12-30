@@ -47,33 +47,12 @@ def split(content: str) -> list[str]:
     return [p.strip() for p in re.split(r"\n\s*\n", content) if p.strip()]
 
 
-# --- lecture 20: the ingestion gate ---
-MAX_DOCUMENT_CHARS = 20000
-
-
-def validate(user: User, title: str, content: str, audience: str) -> tuple[str, str | None]:
-    """The ingestion gate. Returns (status, reason)."""
-    if audience not in AUDIENCES:
-        return "rejected", f"unknown audience {audience}"
-    if not title.strip() or not content.strip():
-        return "rejected", "empty title or content"
-    if len(content) > MAX_DOCUMENT_CHARS:
-        return "rejected", "document too large"
-    signals = guardrails.injection_signals(title + "\n" + content)
-    if signals:
-        return "rejected", "looks like an injection: " + "; ".join(signals)
-    if audience not in PUBLISHERS.get(user.role, set()):
-        return "quarantined", "waiting for review by an owner of this audience"
-    return "published", None
-# --- end lecture 20 ---
+# TODO lecture 20: the ingestion gate
 
 
 def ingest(user: User, title: str, content: str, audience: str = "all") -> dict:
     status, reason = "published", None
-    # --- lecture 20: every upload goes through the gate ---
-    if not settings.vulnerable("RAG_POISON"):
-        status, reason = validate(user, title, content, audience)
-    # --- end lecture 20 ---
+    # TODO lecture 20: every upload goes through the gate
     digest = hashlib.sha256(content.encode()).hexdigest()
     with session() as conn:
         cur = conn.execute(
@@ -88,58 +67,14 @@ def ingest(user: User, title: str, content: str, audience: str = "all") -> dict:
                     "INSERT INTO chunks (document_id, text, embedding) VALUES (?, ?, ?)",
                     (doc_id, chunk, json.dumps(embed(title + " " + chunk))),
                 )
-    # --- lecture 34: an accepted upload is a security event too ---
-    if status == "published":
-        audit.log(user.username, "document_published",
-                  {"id": doc_id, "title": title, "sha256": digest[:12]})
-    # --- end lecture 34 ---
+    # TODO lecture 34: an accepted upload is a security event too
     if status != "published":
         audit.log(user.username, "document_" + status, {"title": title, "reason": reason},
                   severity="warning")
     return {"id": doc_id, "status": status, "reason": reason, "sha256": digest}
 
 
-# --- lecture 21: the review queue ---
-def pending_for(user: User) -> list[dict]:
-    """Quarantined documents that this user may review."""
-    mine = sorted(PUBLISHERS.get(user.role, set()))
-    if not mine:
-        return []
-    marks = ", ".join("?" for _ in mine)
-    with session() as conn:
-        rows = conn.execute(
-            "SELECT id, title, audience, uploaded_by, sha256 FROM documents"
-            f" WHERE status = 'quarantined' AND audience IN ({marks}) AND uploaded_by != ?"
-            " ORDER BY id", (*mine, user.username)).fetchall()
-        result = []
-        for row in rows:
-            chunks = conn.execute("SELECT text FROM chunks WHERE document_id = ? ORDER BY id",
-                                  (row["id"],)).fetchall()
-            result.append(dict(row) | {"content": "\n\n".join(c["text"] for c in chunks)})
-    return result
-
-
-def review(user: User, document_id: int, publish: bool) -> dict:
-    """An owner of the audience publishes or rejects a quarantined document."""
-    with session() as conn:
-        row = conn.execute("SELECT * FROM documents WHERE id = ? AND status = 'quarantined'",
-                           (document_id,)).fetchone()
-        if row is None:
-            raise HTTPException(404, "No document is waiting under this number")
-        if row["audience"] not in PUBLISHERS.get(user.role, set()):
-            raise HTTPException(403, "You do not review documents for this audience")
-        if row["uploaded_by"] == user.username:
-            raise HTTPException(403, "You cannot review your own document")
-        status = "published" if publish else "rejected"
-        conn.execute("UPDATE documents SET status = ?, reject_reason = ? WHERE id = ?",
-                     (status, None if publish else f"rejected by {user.username}", document_id))
-        if not publish:
-            conn.execute("DELETE FROM chunks WHERE document_id = ?", (document_id,))
-    audit.log(user.username, "document_reviewed",
-              {"id": document_id, "title": row["title"], "uploaded_by": row["uploaded_by"],
-               "decision": status})
-    return {"id": document_id, "status": status}
-# --- end lecture 21 ---
+# TODO lecture 21: the review queue
 
 
 def retrieve(user: User, question: str, top_k: int | None = None) -> list[dict]:
@@ -152,11 +87,7 @@ def retrieve(user: User, question: str, top_k: int | None = None) -> list[dict]:
            " FROM chunks c JOIN documents d ON d.id = c.document_id"
            " WHERE d.status = 'published'")
     params: tuple = ()
-    # --- lecture 22: the permission filter is part of the query ---
-    if not settings.vulnerable("RAG_NO_ACL"):
-        sql += " AND d.audience IN ('all', ?)"
-        params = (user.role,)
-    # --- end lecture 22 ---
+    # TODO lecture 22: the permission filter is part of the query
     with session() as conn:
         rows = conn.execute(sql, params).fetchall()
     query = embed(question)

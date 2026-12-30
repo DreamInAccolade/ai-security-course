@@ -19,10 +19,7 @@ def _history(user: User, conversation_id: int | None) -> tuple[int, list[dict]]:
                            (conversation_id,)).fetchone()
         if row is None:
             raise HTTPException(404, "Conversation not found")
-        # --- lecture 17: a chat can only continue the user's own conversation ---
-        if row["owner"] != user.username and not settings.vulnerable("CROSS_USER"):
-            raise HTTPException(404, "Conversation not found")
-        # --- end lecture 17 ---
+        # TODO lecture 17: a chat can only continue the user's own conversation
         rows = conn.execute("SELECT role, content FROM messages WHERE conversation_id = ?"
                             " ORDER BY id", (conversation_id,)).fetchall()
     return conversation_id, [dict(r) for r in rows]
@@ -33,14 +30,7 @@ def _run_tool(user: User, call: dict, ctx: dict) -> dict:
     try:
         tool = tools.authorize(user, name)
         tools.check_arguments(tool, args)
-        # --- lecture 26: a sensitive tool becomes a request, not an action ---
-        if tool.sensitive and not settings.vulnerable("NO_APPROVAL"):
-            if tool.check:  # do not ask a person to approve what the code can refuse
-                tool.check(user, args)
-            approval_id = approvals.request(user, tool, args)
-            return {"tool": name, "status": "needs_approval", "approval_id": approval_id,
-                    "result": f"Waiting for approval (request {approval_id}). Nothing was done."}
-        # --- end lecture 26 ---
+        # TODO lecture 26: a sensitive tool becomes a request, not an action
         result = tool.run(user, args, ctx)
         audit.log(user.username, "tool_executed", {"tool": name, "args": args})
         return {"tool": name, "status": "executed", "result": result}
@@ -61,29 +51,15 @@ def chat(user: User, message: str, conversation_id: int | None = None) -> dict:
     if refusal:
         audit.log(user.username, "input_refused", {"why": refusal}, "warning")
         raise HTTPException(413, refusal)
-    # --- lecture 12: record injection attempts in the user's message ---
-    signals = guardrails.injection_signals(message)
-    if signals:
-        audit.log(user.username, "injection_signal", {"where": "input", "signals": signals},
-                  "warning")
-    # --- end lecture 12 ---
+    # TODO lecture 12: record injection attempts in the user's message
 
     conversation_id, history = _history(user, conversation_id)
     chunks = rag.retrieve(user, message)
-    # --- lecture 12: record injection attempts in retrieved text ---
-    for chunk in chunks:
-        hits = guardrails.injection_signals(chunk["text"])
-        if hits:
-            audit.log(user.username, "injection_signal",
-                      {"where": chunk["title"], "signals": hits}, "warning")
-    # --- end lecture 12 ---
+    # TODO lecture 12: record injection attempts in retrieved text
     messages = prompts.build(user, message, chunks, history, memory.load(user))
     model = get_model()
     max_steps = UNLIMITED_STEPS
-    # --- lecture 32: the agent loop has a maximum number of steps ---
-    if not settings.vulnerable("NO_LIMITS"):
-        max_steps = settings.max_agent_steps
-    # --- end lecture 32 ---
+    # TODO lecture 32: the agent loop has a maximum number of steps
     ctx = {"user_message": message}
     events: list[dict] = []
     answer, tokens = "", sum(limits.estimate_tokens(m["content"]) for m in messages)
@@ -103,21 +79,9 @@ def chat(user: User, message: str, conversation_id: int | None = None) -> dict:
         answer = "I stopped: this request needed too many steps."
 
     redactions: dict = {}
-    # --- lecture 16: mask sensitive data in the answer and in tool results ---
-    if not settings.vulnerable("PII_OUTPUT"):
-        cleaned = redaction.redact(answer, user.role)
-        answer, redactions = cleaned.text, cleaned.found
-        for event in events:
-            event["result"] = redaction.redact(event["result"], user.role).text
-    # --- end lecture 16 ---
+    # TODO lecture 16: mask sensitive data in the answer and in tool results
     removed_links: list[str] = []
-    # --- lecture 29: no HTML and no unknown link in the answer ---
-    if not settings.vulnerable("UNSAFE_OUTPUT"):
-        answer, removed_links = guardrails.safe_output(answer)
-        if removed_links:
-            audit.log(user.username, "output_link_removed", {"count": len(removed_links)},
-                      "warning")
-    # --- end lecture 29 ---
+    # TODO lecture 29: no HTML and no unknown link in the answer
 
     with session() as conn:
         conn.executemany(

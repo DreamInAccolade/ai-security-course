@@ -10,10 +10,7 @@ MAX_DETAIL = 2000  # a longer detail is cut, and stays valid JSON
 
 def log(actor: str, event: str, detail: dict | str, severity: str = "info") -> None:
     text = detail if isinstance(detail, str) else json.dumps(detail, ensure_ascii=False)
-    # --- lecture 16: nothing sensitive is written to the log ---
-    if not settings.vulnerable("PII_OUTPUT"):
-        text = redaction.redact(text, role=None).text
-    # --- end lecture 16 ---
+    # TODO lecture 16: nothing sensitive is written to the log
     with session() as conn:
         conn.execute(
             "INSERT INTO audit (actor, event, severity, detail) VALUES (?, ?, ?, ?)",

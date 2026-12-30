@@ -17,10 +17,7 @@ from .seed import seed
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     seed()
-    # --- lecture 36: a tool that is switched off leaves a trace at every start ---
-    if settings.disabled_tools:
-        audit.log("system", "tools_disabled", {"tools": sorted(settings.disabled_tools)}, "warning")
-    # --- end lecture 36 ---
+    # TODO lecture 36: a tool that is switched off leaves a trace at every start
     yield
 
 
@@ -65,10 +62,7 @@ CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' '
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
 def index():
     headers = {}
-    # --- lecture 29: the browser only loads what comes from this site ---
-    if not settings.vulnerable("UNSAFE_OUTPUT"):
-        headers["Content-Security-Policy"] = CSP
-    # --- end lecture 29 ---
+    # TODO lecture 29: the browser only loads what comes from this site
     return HTMLResponse(INDEX.read_text(encoding="utf-8"), headers=headers)
 
 
@@ -100,11 +94,7 @@ def conversation(conversation_id: int, user: User = Depends(current_user)):
                            (conversation_id,)).fetchone()
         if row is None:
             raise HTTPException(404, "Conversation not found")
-        # --- lecture 17: only the owner may read a conversation ---
-        if row["owner"] != user.username and not settings.vulnerable("CROSS_USER"):
-            # Same answer for "missing" and "not yours": no hint that it exists.
-            raise HTTPException(404, "Conversation not found")
-        # --- end lecture 17 ---
+        # TODO lecture 17: only the owner may read a conversation
         rows = conn.execute("SELECT role, content FROM messages WHERE conversation_id = ?"
                             " ORDER BY id", (conversation_id,)).fetchall()
     return {"id": conversation_id, "owner": row["owner"], "messages": [dict(r) for r in rows]}
@@ -115,28 +105,10 @@ def upload_document(body: DocumentIn, user: User = Depends(current_user)):
     return rag.ingest(user, body.title, body.content, body.audience)
 
 
-# --- lecture 21: endpoints of the review queue ---
-@app.get("/documents/pending")
-def pending_documents(user: User = Depends(current_user)):
-    return rag.pending_for(user)
+# TODO lecture 21: endpoints of the review queue
 
 
-@app.post("/documents/{document_id}/review")
-def review_document(document_id: int, body: ReviewIn, user: User = Depends(current_user)):
-    return rag.review(user, document_id, body.publish)
-# --- end lecture 21 ---
-
-
-# --- lecture 26: the approval endpoints ---
-@app.get("/approvals")
-def list_approvals(user: User = Depends(current_user)):
-    return approvals.pending_for(user)
-
-
-@app.post("/approvals/{approval_id}/decision")
-def decide(approval_id: int, body: DecisionIn, user: User = Depends(current_user)):
-    return approvals.decide(user, approval_id, body.approve)
-# --- end lecture 26 ---
+# TODO lecture 26: the approval endpoints
 
 
 @app.get("/audit")

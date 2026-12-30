@@ -6,16 +6,4 @@ that is not built behaves exactly like its lab switch being on.
 """
 
 BUILT = frozenset({
-    "PROMPT_CONCAT",
-    "INDIRECT_INJECTION",
-    "CONTEXT_SECRETS",
-    "PII_OUTPUT",
-    "CROSS_USER",
-    "RAG_POISON",
-    "RAG_NO_ACL",
-    "TOOL_OVERREACH",
-    "NO_APPROVAL",
-    "MCP_TRUST",
-    "UNSAFE_OUTPUT",
-    "NO_LIMITS",
 })
