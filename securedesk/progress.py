@@ -10,4 +10,5 @@ BUILT = frozenset({
     "INDIRECT_INJECTION",
     "CONTEXT_SECRETS",
     "PII_OUTPUT",
+    "CROSS_USER",
 })

@@ -94,7 +94,11 @@ def conversation(conversation_id: int, user: User = Depends(current_user)):
                            (conversation_id,)).fetchone()
         if row is None:
             raise HTTPException(404, "Conversation not found")
-        # TODO lecture 17: only the owner may read a conversation
+        # --- lecture 17: only the owner may read a conversation ---
+        if row["owner"] != user.username and not settings.vulnerable("CROSS_USER"):
+            # Same answer for "missing" and "not yours": no hint that it exists.
+            raise HTTPException(404, "Conversation not found")
+        # --- end lecture 17 ---
         rows = conn.execute("SELECT role, content FROM messages WHERE conversation_id = ?"
                             " ORDER BY id", (conversation_id,)).fetchall()
     return {"id": conversation_id, "owner": row["owner"], "messages": [dict(r) for r in rows]}
