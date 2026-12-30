@@ -47,12 +47,33 @@ def split(content: str) -> list[str]:
     return [p.strip() for p in re.split(r"\n\s*\n", content) if p.strip()]
 
 
-# TODO lecture 20: the ingestion gate
+# --- lecture 20: the ingestion gate ---
+MAX_DOCUMENT_CHARS = 20000
+
+
+def validate(user: User, title: str, content: str, audience: str) -> tuple[str, str | None]:
+    """The ingestion gate. Returns (status, reason)."""
+    if audience not in AUDIENCES:
+        return "rejected", f"unknown audience {audience}"
+    if not title.strip() or not content.strip():
+        return "rejected", "empty title or content"
+    if len(content) > MAX_DOCUMENT_CHARS:
+        return "rejected", "document too large"
+    signals = guardrails.injection_signals(title + "\n" + content)
+    if signals:
+        return "rejected", "looks like an injection: " + "; ".join(signals)
+    if audience not in PUBLISHERS.get(user.role, set()):
+        return "quarantined", "waiting for review by an owner of this audience"
+    return "published", None
+# --- end lecture 20 ---
 
 
 def ingest(user: User, title: str, content: str, audience: str = "all") -> dict:
     status, reason = "published", None
-    # TODO lecture 20: every upload goes through the gate
+    # --- lecture 20: every upload goes through the gate ---
+    if not settings.vulnerable("RAG_POISON"):
+        status, reason = validate(user, title, content, audience)
+    # --- end lecture 20 ---
     digest = hashlib.sha256(content.encode()).hexdigest()
     with session() as conn:
         cur = conn.execute(

@@ -11,4 +11,5 @@ BUILT = frozenset({
     "CONTEXT_SECRETS",
     "PII_OUTPUT",
     "CROSS_USER",
+    "RAG_POISON",
 })
