@@ -62,7 +62,10 @@ CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' '
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
 def index():
     headers = {}
-    # TODO lecture 29: the browser only loads what comes from this site
+    # --- lecture 29: the browser only loads what comes from this site ---
+    if not settings.vulnerable("UNSAFE_OUTPUT"):
+        headers["Content-Security-Policy"] = CSP
+    # --- end lecture 29 ---
     return HTMLResponse(INDEX.read_text(encoding="utf-8"), headers=headers)
 
 

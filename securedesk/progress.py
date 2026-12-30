@@ -16,4 +16,5 @@ BUILT = frozenset({
     "TOOL_OVERREACH",
     "NO_APPROVAL",
     "MCP_TRUST",
+    "UNSAFE_OUTPUT",
 })

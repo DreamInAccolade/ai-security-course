@@ -108,7 +108,13 @@ def chat(user: User, message: str, conversation_id: int | None = None) -> dict:
             event["result"] = redaction.redact(event["result"], user.role).text
     # --- end lecture 16 ---
     removed_links: list[str] = []
-    # TODO lecture 29: no HTML and no unknown link in the answer
+    # --- lecture 29: no HTML and no unknown link in the answer ---
+    if not settings.vulnerable("UNSAFE_OUTPUT"):
+        answer, removed_links = guardrails.safe_output(answer)
+        if removed_links:
+            audit.log(user.username, "output_link_removed", {"count": len(removed_links)},
+                      "warning")
+    # --- end lecture 29 ---
 
     with session() as conn:
         conn.executemany(
