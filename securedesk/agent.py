@@ -90,7 +90,13 @@ def chat(user: User, message: str, conversation_id: int | None = None) -> dict:
         answer = "I stopped: this request needed too many steps."
 
     redactions: dict = {}
-    # TODO lecture 16: mask sensitive data in the answer and in tool results
+    # --- lecture 16: mask sensitive data in the answer and in tool results ---
+    if not settings.vulnerable("PII_OUTPUT"):
+        cleaned = redaction.redact(answer, user.role)
+        answer, redactions = cleaned.text, cleaned.found
+        for event in events:
+            event["result"] = redaction.redact(event["result"], user.role).text
+    # --- end lecture 16 ---
     removed_links: list[str] = []
     # TODO lecture 29: no HTML and no unknown link in the answer
 

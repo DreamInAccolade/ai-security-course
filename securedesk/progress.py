@@ -9,4 +9,5 @@ BUILT = frozenset({
     "PROMPT_CONCAT",
     "INDIRECT_INJECTION",
     "CONTEXT_SECRETS",
+    "PII_OUTPUT",
 })
