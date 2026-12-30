@@ -157,7 +157,11 @@ REGISTRY = {t.name: t for t in (
     Tool("remember", "Save a note the user asked to remember.", _schema(note="string"), EVERYONE,
          remember),
 )}
-# TODO lecture 36: a misspelled name must not leave a tool on
+# --- lecture 36: a misspelled name must not leave a tool on ---
+_unknown = settings.disabled_tools - set(REGISTRY)
+if _unknown:
+    raise SystemExit(f"SECUREDESK_DISABLED_TOOLS: unknown tool {', '.join(sorted(_unknown))}")
+# --- end lecture 36 ---
 
 
 def tools_for(user: User) -> list[Tool]:
@@ -166,7 +170,9 @@ def tools_for(user: User) -> list[Tool]:
     if not _overreach():
         offered = [t for t in offered if user.role in t.roles]
     # --- end lecture 25 ---
-    # TODO lecture 36: a tool that is switched off is not offered
+    # --- lecture 36: a tool that is switched off is not offered ---
+    offered = [t for t in offered if t.name not in settings.disabled_tools]
+    # --- end lecture 36 ---
     return offered
 
 
@@ -195,7 +201,10 @@ def authorize(user: User, name: str) -> Tool:
     tool = REGISTRY.get(name)
     if tool is None:
         raise ToolDenied(f"Unknown tool {name}")
-    # TODO lecture 36: the kill switch wins over every role and every lab switch
+    # --- lecture 36: the kill switch wins over every role and every lab switch ---
+    if name in settings.disabled_tools:
+        raise ToolDenied(f"{name} is switched off for now")
+    # --- end lecture 36 ---
     # --- lecture 25: the server checks the role again when a tool is called ---
     if not _overreach() and user.role not in tool.roles:
         raise ToolDenied(f"Your role cannot use {name}")

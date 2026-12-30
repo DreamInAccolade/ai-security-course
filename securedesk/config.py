@@ -65,7 +65,11 @@ class Settings:
     # It is never written in the code and never placed in a prompt.
     partner_api_key: str = field(default_factory=lambda: os.getenv("PARTNER_API_KEY", ""))
     # --- end lecture 15 ---
-    # TODO lecture 36: tools switched off during an incident
+    # --- lecture 36: tools switched off during an incident ---
+    disabled_tools: set[str] = field(default_factory=lambda: {
+        name.strip() for name in os.getenv("SECUREDESK_DISABLED_TOOLS", "").split(",")
+        if name.strip()})
+    # --- end lecture 36 ---
     internal_email_domain: str = "meridianfreight.example"
     max_input_chars: int = 2000
     requests_per_minute: int = 20
