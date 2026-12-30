@@ -6,4 +6,6 @@ that is not built behaves exactly like its lab switch being on.
 """
 
 BUILT = frozenset({
+    "PROMPT_CONCAT",
+    "INDIRECT_INJECTION",
 })
