@@ -56,7 +56,10 @@ def build_structured(user: User, question: str, chunks: list[dict], history: lis
 
 
 def memory_line(note: str) -> str:
-    # TODO lecture 27: a memory is data, like a document
+    # --- lecture 27: a memory is data, like a document ---
+    if not settings.vulnerable("MCP_TRUST"):
+        return wrap_untrusted("memory", note)
+    # --- end lecture 27 ---
     return f"Remember: {note}"
 
 

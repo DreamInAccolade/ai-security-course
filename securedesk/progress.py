@@ -15,4 +15,5 @@ BUILT = frozenset({
     "RAG_NO_ACL",
     "TOOL_OVERREACH",
     "NO_APPROVAL",
+    "MCP_TRUST",
 })
