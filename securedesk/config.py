@@ -60,8 +60,11 @@ class Settings:
     vulns: set[str] = field(
         default_factory=lambda: parse_vulns(os.getenv("SECUREDESK_VULNS", "none"))
     )
-    # TODO lecture 15: the partner key comes from the environment
-    partner_api_key: str = "mf-live-Lab0nlyNotARealKey77"  # a made-up key, hard-coded
+    # --- lecture 15: the partner key comes from the environment ---
+    # A secret is read from the environment by the code that needs it.
+    # It is never written in the code and never placed in a prompt.
+    partner_api_key: str = field(default_factory=lambda: os.getenv("PARTNER_API_KEY", ""))
+    # --- end lecture 15 ---
     # TODO lecture 36: tools switched off during an incident
     internal_email_domain: str = "meridianfreight.example"
     max_input_chars: int = 2000
@@ -72,7 +75,13 @@ class Settings:
 
     def __post_init__(self) -> None:
         """Checks that run once, when the application starts."""
-        # TODO lecture 15: refuse to start with a weak signing secret
+        # --- lecture 15: refuse to start with a weak signing secret ---
+        configured = os.getenv("SECUREDESK_JWT_SECRET")
+        if configured is not None and len(configured) < MIN_SECRET_CHARS:
+            raise SystemExit(f"SECUREDESK_JWT_SECRET must have at least {MIN_SECRET_CHARS} "
+                             "characters. Create one with: python -c "
+                             '"import secrets; print(secrets.token_urlsafe(48))"')
+        # --- end lecture 15 ---
 
     def vulnerable(self, name: str) -> bool:
         assert name in VULNS, name
