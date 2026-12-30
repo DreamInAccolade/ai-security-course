@@ -16,7 +16,7 @@ Requires Python 3.14 (3.12 or later works).
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -e ".[dev]" -c constraints.txt
+python -m pip install -e ".[dev]" -c constraints.txt
 cp .env.example .env               # Windows: copy .env.example .env
 # put a generated value in SECUREDESK_JWT_SECRET (the command is in the file)
 python -m attacks.scoreboard --vulns all    # the vulnerable starter: 0 of 17 blocked
@@ -108,6 +108,8 @@ Where each OWASP entry appears in the project: [docs/owasp-mapping.md](docs/owas
 | `main` | The finished project, every control built. Used in Sections 1 and 2. |
 | `starter` | The project before the first control. You build on this branch from Section 3. |
 | `lecture-NN-start`, `lecture-NN-end` | The code before and after each lecture that changes it. |
+| `final` | The end of the course as a tag. |
+| `final-project-example` | A worked example of the final project (Lecture 38). Look at it after your own attempt. |
 
 `git diff lecture-11-start lecture-11-end` shows everything lecture 11 writes.
 On `starter`, `python -m attacks.scoreboard` starts at 0 of 17 and grows as you add each control to

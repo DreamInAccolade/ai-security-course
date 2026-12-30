@@ -38,7 +38,8 @@ class ChatIn(BaseModel):
 
 
 class DocumentIn(BaseModel):
-    title: str = Field(min_length=1, max_length=200)
+    # The title goes inside the opening tag that marks the document as data for the model.
+    title: str = Field(min_length=1, max_length=200, pattern=r'^[^<>"\r\n]+$')
     content: str = Field(min_length=1)
     audience: str = "all"
 
