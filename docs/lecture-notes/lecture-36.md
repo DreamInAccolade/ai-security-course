@@ -185,9 +185,9 @@ def test_the_timeline_shows_who_received_the_document(lab):
 
 def test_a_very_long_question_does_not_hide_a_reader(lab):
     settings.vulns = {"NO_LIMITS"}  # only to allow a question this long
-    upload(lab, "hana.sato", 'Gym "B" access', GYM[1])
+    upload(lab, "hana.sato", r"Gym A\B access", GYM[1])
     lab.chat("greta.lind", "When is the gym open for staff? " * 80)
-    assert [(r["actor"], r["event"]) for r in incident.timeline('Gym "B" access')] == [
+    assert [(r["actor"], r["event"]) for r in incident.timeline(r"Gym A\B access")] == [
         ("hana.sato", "document_published"), ("greta.lind", "chat")]
 
 
