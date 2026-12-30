@@ -121,7 +121,16 @@ def review_document(document_id: int, body: ReviewIn, user: User = Depends(curre
 # --- end lecture 21 ---
 
 
-# TODO lecture 26: the approval endpoints
+# --- lecture 26: the approval endpoints ---
+@app.get("/approvals")
+def list_approvals(user: User = Depends(current_user)):
+    return approvals.pending_for(user)
+
+
+@app.post("/approvals/{approval_id}/decision")
+def decide(approval_id: int, body: DecisionIn, user: User = Depends(current_user)):
+    return approvals.decide(user, approval_id, body.approve)
+# --- end lecture 26 ---
 
 
 @app.get("/audit")
