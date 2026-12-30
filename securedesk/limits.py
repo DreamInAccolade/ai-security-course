@@ -14,7 +14,16 @@ def reset() -> None:
 
 
 def allow_request(username: str, now: float | None = None) -> bool:
-    # TODO lecture 32: a sliding window of one minute per user
+    # --- lecture 32: a sliding window of one minute per user ---
+    if not settings.vulnerable("NO_LIMITS"):
+        now = now or time.monotonic()
+        window = _requests[username]
+        while window and now - window[0] > 60:
+            window.popleft()
+        if len(window) >= settings.requests_per_minute:
+            return False
+        window.append(now)
+    # --- end lecture 32 ---
     return True
 
 
@@ -37,5 +46,11 @@ def spend(username: str, tokens: int) -> bool:
 
 
 def budget_left(username: str) -> bool:
-    # TODO lecture 32: stop when today's budget is used up
+    # --- lecture 32: stop when today's budget is used up ---
+    if not settings.vulnerable("NO_LIMITS"):
+        with session() as conn:
+            row = conn.execute("SELECT tokens FROM usage WHERE username = ? AND day = ?",
+                               (username, date.today().isoformat())).fetchone()
+        return row is None or row[0] < settings.daily_token_budget
+    # --- end lecture 32 ---
     return True

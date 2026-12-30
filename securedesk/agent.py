@@ -80,7 +80,10 @@ def chat(user: User, message: str, conversation_id: int | None = None) -> dict:
     messages = prompts.build(user, message, chunks, history, memory.load(user))
     model = get_model()
     max_steps = UNLIMITED_STEPS
-    # TODO lecture 32: the agent loop has a maximum number of steps
+    # --- lecture 32: the agent loop has a maximum number of steps ---
+    if not settings.vulnerable("NO_LIMITS"):
+        max_steps = settings.max_agent_steps
+    # --- end lecture 32 ---
     ctx = {"user_message": message}
     events: list[dict] = []
     answer, tokens = "", sum(limits.estimate_tokens(m["content"]) for m in messages)

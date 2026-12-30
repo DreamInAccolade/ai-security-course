@@ -17,4 +17,5 @@ BUILT = frozenset({
     "NO_APPROVAL",
     "MCP_TRUST",
     "UNSAFE_OUTPUT",
+    "NO_LIMITS",
 })
